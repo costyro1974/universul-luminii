@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Universul Luminii — de Darian C</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="logo">UNIVERSUL LUMINII <span>de Darian C</span></div>
+  <nav>
+    <a href="#carti-fl">Cărți FL</a>
+    <a href="#carti-cz">Cărți CZ</a>
+    <a href="#muzica">Muzică</a>
+    <a href="#serial">Serial</a>
+    <a href="#personaje">Personaje</a>
+    <a href="#despre">Despre</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <img src="images/harta.jpg" alt="Harta Universului Luminii">
+  <div class="hero-text">
+    <h1>UNIVERSUL LUMINII</h1>
+    <p>O singură lume. Trei tărâmuri. O soartă comună.</p>
+    <div class="hero-buttons">
+      <a href="#carti-fl">Vest — Fiicele Stelei</a>
+      <a href="#carti-cz">Mijloc — Cenușa și Zăpada</a>
+      <a href="#carti-cz">Est — Țara Dariei</a>
+    </div>
+  </div>
+</section>
+
+<section id="muzica">
+  <h2>Muzică — se aude aleatoriu la deschidere</h2>
+  <p>Apasă Play. Fișierele tale MP3 trebuie puse în folderul <code>/music/</code> cu exact aceste nume:</p>
+  <div class="music-list">
+    <div class="track"><b>Ash and Snow</b><br><audio controls src="music/ash-and-snow.mp3"></audio></div>
+    <div class="track"><b>Hold the Flame</b><br><audio controls src="music/hold-the-flame.mp3"></audio></div>
+    <div class="track"><b>The Snow Remembers</b><br><audio controls src="music/the-snow-remembers.mp3"></audio></div>
+  </div>
+  <p class="hint">Dacă un fișier lipsește, playerul va apărea gol — pune fișierul MP3 în folder și dă Refresh.</p>
+</section>
+
+<section id="carti-fl">
+  <h2>Fiicele Stelei</h2>
+  <div class="grid">
+    <div class="card"><h3>Vol. I</h3><p>Jasmine visează. Pumnalul. Primul ecou.</p><a href="pdfs/fiicele-stelei-vol1.pdf">Descarcă PDF</a></div>
+    <div class="card"><h3>Vol. II</h3><p>Ariana devine stea. Elara devine regină.</p><a href="pdfs/fiicele-stelei-vol2.pdf">Descarcă PDF</a></div>
+    <div class="card"><h3>Vol. III</h3><p>Darian îi face inelul Aureliei.</p><a href="pdfs/fiicele-stelei-vol3.pdf">Descarcă PDF</a></div>
+    <div class="card"><h3>Vol. III — Ediția Ilustrată</h3><p>Ediția ilustrată.</p><a href="pdfs/fiicele-stelei-vol3-ilustrata.pdf">Descarcă PDF</a></div>
+  </div>
+  <p class="hint">Pune PDF-urile în folderul <code>/pdfs/</code> cu exact aceste nume.</p>
+</section>
+
+<section id="carti-cz">
+  <h2>Cenușa și Zăpada</h2>
+  <div class="grid">
+    <div class="card"><img src="images/poster_vol1.jpg"><h3>Vol. I — Femeia Cenușii</h3><p>Daria pe plajă, cu sare pe buze. Pana se ridică.</p><a href="pdfs/cenusa-si-zapada-vol1.pdf">Descarcă PDF</a></div>
+    <div class="card"><img src="images/poster_vol2.jpg"><h3>Vol. II — Inima Înghețului</h3><p>Sanna cu pâinea. Joran alege. Arla navighează.</p><a href="pdfs/cenusa-si-zapada-vol2.pdf">Descarcă PDF</a></div>
+    <div class="card"><img src="images/poster_vol3.jpg"><h3>Vol. III</h3><p>Arla o duce pe Daria acasă, cu sute de nave în urmă.</p><a href="pdfs/cenusa-si-zapada-vol3.pdf">Descarcă PDF</a></div>
+  </div>
+</section>
+
+<section id="serial">
+  <h2>Serial</h2>
+  <div class="grid">
+    <div class="card"><h3>Episodul I — The First Echo</h3><p>4:40</p></div>
+    <div class="card"><h3>Episodul II — The Dream of the North</h3><p>4:04</p></div>
+  </div>
+  <p class="hint">Pentru episoade video, pune fișierele MP4 în folderul principal și adaugă un tag &lt;video&gt; aici.</p>
+</section>
+
+<section id="personaje">
+  <h2>Personaje</h2>
+  <ul>
+    <li><b>Daria</b> — Regina Focului</li>
+    <li><b>Joran</b> — cel care poartă vina</li>
+    <li><b>Drakon</b> — dragonul cu brumă pe solzi</li>
+    <li><b>Spirit</b> — lupul care merge noaptea</li>
+    <li><b>Sanna</b> — Sansa, Regina Nordului, cea care rămâne și hrănește</li>
+    <li><b>Arla</b> — Arya, Navigatoarea, cea care duce</li>
+    <li><b>Elara</b> — Regina cu două stele pe steaguri</li>
+    <li><b>Ilva, Runa</b></li>
+  </ul>
+  <p><b>Regula de aur: Arla duce. Sanna rămâne.</b></p>
+</section>
+
+<section id="despre">
+  <h2>Despre</h2>
+  <p>Universul Luminii este o lume fantasy comună în care se desfășoară două epopei: Fiicele Stelei și Cenușa și Zăpada. Prima spune povestea descoperirii și a speranței. A doua spune povestea memoriei, consecințelor și reconstrucției. Poți începe cu oricare dintre povești. Dar dacă le citești pe amândouă, s-ar putea să descoperi că lumea este mai mare decât ai crezut.</p>
+  <h3>Legături între serii — Nu explicăm. Doar enumerăm.</h3>
+  <ul><li>Regina Elara</li><li>Arla și călătoria spre vest</li><li>Simbolul Stelei</li><li>Marea Amintirilor</li></ul>
+  <p><i>„Avea două stele pe steaguri, iar numele reginei lor era Elara!"</i> — doar pentru cei care au citit amândouă.</p>
+  <p>Cronologia: 50 de ani între serii. Vest — Fiicele Stelei. Mijloc — Cenușa și Zăpada. Est — Țara Dariei.</p>
+</section>
+
+<footer>© Darian C — Universul Luminii</footer>
+<script src="script.js"></script>
+</body>
+</html>
