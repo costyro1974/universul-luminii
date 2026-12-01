@@ -176,6 +176,7 @@ function editDlg(r){
   var f=$("df");f.replaceChildren();
   function fld(label,val,ta){var l=el("label","",label),i=document.createElement(ta?"textarea":"input");if(ta)i.rows=4;i.value=val||"";l.append(i);f.append(l);return i}
   var t=fld("Titlu / nume",r.title),d=fld("Descriere / explicație",r.desc,true),x={},pf=null;
+  var lc=el("label","","Mută în altă secțiune"),cs=document.createElement("select");CATS.forEach(function(c){var o=el("option","",c[1]);o.value=c[0];if(c[0]===r.cat)o.selected=true;cs.appendChild(o)});lc.append(cs);f.append(lc);
   if(r.kind==="image"&&r.cat!=="pers")x.folder=fld("Folder (gol = fără folder)",r.folder);
   if(r.cat==="pers"){x.realm=fld("Tărâm",r.realm);x.quote=fld("Replică memorabilă",r.quote,true);var l=el("label","","Portret (imagine)");pf=document.createElement("input");pf.type="file";pf.accept="image/*";l.append(pf);f.append(l)}
   if(r.url&&/^https?:/.test(r.url))x.url=fld("Adresa (URL)",r.url);
@@ -183,8 +184,9 @@ function editDlg(r){
   var msg=el("div","st");f.append(msg);
   sv.onclick=function(){sv.disabled=true;msg.textContent="Se salvează…";
     var o={title:t.value.trim()||r.title,desc:d.value.trim()};Object.keys(x).forEach(function(k){o[k]=x[k].value.trim()});
+    var newCat=cs.value;
     var up=pf&&pf.files[0]?(function(){var p="u/"+Date.now().toString(36)+"-"+slug(pf.files[0].name);return putFile(p,pf.files[0]).then(function(){o.pic=p})})():Promise.resolve();
-    up.then(function(){return mutate(function(c){var k=c.items.find(function(z){return z.id===r.id});if(k)Object.assign(k,o)},"Editat: "+o.title)}).then(function(){$("dlg").close();render()}).catch(function(e){msg.textContent="Eroare: "+errtxt(e)}).then(function(){sv.disabled=false});
+    up.then(function(){return mutate(function(c){var k=c.items.find(function(z){return z.id===r.id});if(!k)return;Object.assign(k,o);if(newCat!==k.cat){var mx=c.items.filter(function(z){return z.cat===newCat}).reduce(function(m,z){return Math.max(m,z.ord||0)},0);k.cat=newCat;k.ord=mx+10}},"Editat: "+o.title)}).then(function(){$("dlg").close();render()}).catch(function(e){msg.textContent="Eroare: "+errtxt(e)}).then(function(){sv.disabled=false});
   };
   $("dlg").showModal();
 }
