@@ -366,6 +366,42 @@
    "desc": "",
    "url": "u/mx458t7d-26-whispers-beyond-the-veil.mp3",
    "ord": 270
+  },
+  {
+   "id": "umx46gfeu1",
+   "kind": "pdf",
+   "cat": "fl",
+   "title": "fiicele-stelei-vol1.pdf",
+   "desc": "",
+   "url": "u/mx46gfeu-1-fiicele-stelei-vol1-pdf.pdf",
+   "ord": 10
+  },
+  {
+   "id": "umx46gfeu2",
+   "kind": "pdf",
+   "cat": "fl",
+   "title": "fiicele-stelei-vol2.pdf",
+   "desc": "",
+   "url": "u/mx46gfeu-2-fiicele-stelei-vol2-pdf.pdf",
+   "ord": 20
+  },
+  {
+   "id": "umx46gfeu3",
+   "kind": "pdf",
+   "cat": "fl",
+   "title": "fiicele-stelei-vol3.pdf",
+   "desc": "",
+   "url": "u/mx46gfeu-3-fiicele-stelei-vol3-pdf.pdf",
+   "ord": 30
+  },
+  {
+   "id": "umx46gfeu4",
+   "kind": "pdf",
+   "cat": "fl",
+   "title": "fiicele-stelei-vol4.pdf",
+   "desc": "",
+   "url": "u/mx46gfeu-4-fiicele-stelei-vol4-pdf.pdf",
+   "ord": 40
   }
  ]
 }
