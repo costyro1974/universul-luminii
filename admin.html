@@ -34,8 +34,9 @@ ol{margin:6px 0 0 20px;color:var(--mute);font-size:14px}
 <body>
 <main>
 <h1>Administrare</h1>
-<p class="m">Versiunea 4 · Încarci fișiere direct în site. Fiecare modificare devine vizibilă pe pagină după cam un minut.</p>
+<p class="m">Versiunea 5 · Încarci fișiere direct în site. Fiecare modificare devine vizibilă pe pagină după cam un minut.</p>
 
+<p style="margin:12px 0"><a class="btn" href="index.html" style="display:inline-block;background:#e3b866;color:#1a1405;padding:10px 16px;border-radius:8px;font-weight:600;text-decoration:none">✦ Deschide site-ul</a></p>
 <section id="sLogin">
   <h2 style="margin-top:0">1. Conectare</h2>
   <div class="row">
@@ -99,6 +100,7 @@ ol{margin:6px 0 0 20px;color:var(--mute);font-size:14px}
 "use strict";
 var $=function(i){return document.getElementById(i)};
 var CATS=[["fl","Cărți · Fiicele Luminii"],["cz","Cărți · Cenușa și Zăpada"],["mfl","Muzică · Fiicele Luminii"],["mcz","Muzică · Cenușa și Zăpada"],["gfl","Imagini · Fiicele Luminii"],["gcz","Imagini · Cenușa și Zăpada"],["serial","Serial · Fiicele Stelei S1"],["pers","Personaje"]];
+var PAGES={fl:"carti-fl.html",cz:"carti-cz.html",mfl:"muzica-fl.html",mcz:"muzica-cz.html",gfl:"imagini-fl.html",gcz:"imagini-cz.html",serial:"serial.html",pers:"personaje.html"};
 var S={repo:"",branch:"main",token:"",cat:{items:[]},sha:null};
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 CATS.forEach(function(c){["uCat","lCat"].forEach(function(id){var o=el("option","",c[1]);o.value=c[0];$(id).appendChild(o)})});
@@ -165,7 +167,7 @@ $("go").onclick=function(){
 function sorted(c){return S.cat.items.filter(function(r){return r.cat===c}).sort(function(a,b){return(a.ord||0)-(b.ord||0)})}
 function render(){
   var L=$("list");L.replaceChildren();
-  CATS.forEach(function(c){var l=sorted(c[0]);if(!l.length)return;L.append(el("div","cat",c[1]+" · "+l.length));
+  CATS.forEach(function(c){var l=sorted(c[0]);if(!l.length)return;var h=el("div","cat",c[1]+" · "+l.length+"  ");var pa=el("a","","→ vezi pagina");pa.href=PAGES[c[0]];pa.style.cssText="color:#f6dca0;text-transform:none;letter-spacing:0;font-weight:400";h.append(pa);L.append(h);
     l.forEach(function(r){var d=el("div","it"),b=el("b","",r.title);d.append(b,el("small","",r.kind+(r.folder?" · "+r.folder:"")));
       var ed=el("button","","✎ Editează");ed.onclick=function(){editDlg(r)};
       var up=el("button","","↑");up.onclick=function(){move(r,l,-1)};var dn=el("button","","↓");dn.onclick=function(){move(r,l,1)};
