@@ -12,17 +12,6 @@
    "ord": 10
   },
   {
-   "id": "s_fl4",
-   "kind": "pdf",
-   "cat": "fl",
-   "n": "IV",
-   "title": "Începuturi",
-   "url": "f/fl4.pdf",
-   "color": "linear-gradient(160deg,#b8863a,#2b1a0a)",
-   "desc": "Zeița și mărul de aur. Aici începe totul.",
-   "ord": 40
-  },
-  {
    "id": "s_g1",
    "kind": "image",
    "cat": "gfl",
