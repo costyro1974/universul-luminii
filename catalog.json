@@ -1,17 +1,6 @@
 {
  "items": [
   {
-   "id": "s_fl1",
-   "kind": "pdf",
-   "cat": "fl",
-   "n": "I",
-   "title": "Fiicele Stelei",
-   "url": "f/fl1.pdf",
-   "color": "linear-gradient(160deg,#1c4b8a,#0a1730)",
-   "desc": "Două regate, două surori și sulul cu trei peceți.",
-   "ord": 10
-  },
-  {
    "id": "s_fl2",
    "kind": "pdf",
    "cat": "fl",
