@@ -1,0 +1,160 @@
+{
+ "items": [
+  {
+   "id": "s_fl1",
+   "kind": "pdf",
+   "cat": "fl",
+   "n": "I",
+   "title": "Fiicele Stelei",
+   "url": "f/fl1.pdf",
+   "color": "linear-gradient(160deg,#1c4b8a,#0a1730)",
+   "desc": "Două regate, două surori și sulul cu trei peceți.",
+   "ord": 10
+  },
+  {
+   "id": "s_fl2",
+   "kind": "pdf",
+   "cat": "fl",
+   "n": "II",
+   "title": "Cele două stele",
+   "url": "f/fl2.pdf",
+   "color": "linear-gradient(160deg,#2f5fa8,#14102e)",
+   "desc": "Piatra și Nordul: Ariana dincolo de crestele nordice, Elara în Ardashan.",
+   "ord": 20
+  },
+  {
+   "id": "s_fl3",
+   "kind": "pdf",
+   "cat": "fl",
+   "n": "III",
+   "title": "Steaua Dimineții",
+   "url": "f/fl3.pdf",
+   "color": "linear-gradient(160deg,#9a5a3a,#2a1420)",
+   "desc": "Darian și Aurelia, o casă de lemn și cinci ani.",
+   "ord": 30
+  },
+  {
+   "id": "s_fl3i",
+   "kind": "pdf",
+   "cat": "fl",
+   "n": "III",
+   "title": "Steaua Dimineții — ediția ilustrată",
+   "url": "f/ilustrata.pdf",
+   "color": "linear-gradient(160deg,#9a5a3a,#2a1420)",
+   "desc": "Aceeași carte, cu ilustrații pe pagină întreagă.",
+   "ord": 35
+  },
+  {
+   "id": "s_fl4",
+   "kind": "pdf",
+   "cat": "fl",
+   "n": "IV",
+   "title": "Începuturi",
+   "url": "f/fl4.pdf",
+   "color": "linear-gradient(160deg,#b8863a,#2b1a0a)",
+   "desc": "Zeița și mărul de aur. Aici începe totul.",
+   "ord": 40
+  },
+  {
+   "id": "s_cz1",
+   "kind": "pdf",
+   "cat": "cz",
+   "n": "I",
+   "title": "Cenușa și Zăpada — Vol. I",
+   "url": "f/cz1.pdf",
+   "color": "linear-gradient(160deg,#5a6478,#10131c)",
+   "desc": "Nordul rece și cei care îl țin în picioare.",
+   "ord": 10
+  },
+  {
+   "id": "s_cz2",
+   "kind": "pdf",
+   "cat": "cz",
+   "n": "II",
+   "title": "Cenușa și Zăpada — Vol. II",
+   "url": "f/cz2.pdf",
+   "color": "linear-gradient(160deg,#6b5a5a,#14111a)",
+   "desc": "Drumurile se despart, iar frontul se apropie.",
+   "ord": 20
+  },
+  {
+   "id": "s_cz3",
+   "kind": "pdf",
+   "cat": "cz",
+   "n": "III",
+   "title": "Cenușa și Zăpada — Vol. III",
+   "url": "f/cz3.pdf",
+   "color": "linear-gradient(160deg,#4a5368,#0b0e16)",
+   "desc": "Frontul negru adoarme oamenii; jertfa Dariei și a lui Drakon; „Casa”.",
+   "ord": 30
+  },
+  {
+   "id": "s_g1",
+   "kind": "image",
+   "cat": "gfl",
+   "title": "Universul Luminii — Trei tărâmuri",
+   "url": "f/harta.jpg",
+   "poster": "f/harta_m.jpg",
+   "ord": 10
+  },
+  {
+   "id": "s_g2",
+   "kind": "image",
+   "cat": "gcz",
+   "title": "Universul Luminii — Trei tărâmuri",
+   "url": "f/harta.jpg",
+   "poster": "f/harta_m.jpg",
+   "ord": 10
+  },
+  {
+   "id": "s_p1",
+   "kind": "char",
+   "cat": "pers",
+   "title": "Ariana",
+   "realm": "Fiicele Luminii",
+   "quote": "",
+   "desc": "",
+   "ord": 10
+  },
+  {
+   "id": "s_p2",
+   "kind": "char",
+   "cat": "pers",
+   "title": "Elara",
+   "realm": "Fiicele Luminii",
+   "quote": "",
+   "desc": "",
+   "ord": 20
+  },
+  {
+   "id": "s_p3",
+   "kind": "char",
+   "cat": "pers",
+   "title": "Daria",
+   "realm": "Cenușa și Zăpada",
+   "quote": "Vremea magiei a trecut.",
+   "desc": "",
+   "ord": 30
+  },
+  {
+   "id": "s_p4",
+   "kind": "char",
+   "cat": "pers",
+   "title": "Joran",
+   "realm": "Cenușa și Zăpada",
+   "quote": "Oamenii vor găsi mereu un mod să-și amintească magia.",
+   "desc": "",
+   "ord": 40
+  },
+  {
+   "id": "s_p5",
+   "kind": "char",
+   "cat": "pers",
+   "title": "Drakon",
+   "realm": "Cenușa și Zăpada",
+   "quote": "",
+   "desc": "",
+   "ord": 50
+  }
+ ]
+}

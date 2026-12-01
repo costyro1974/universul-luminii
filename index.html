@@ -1,102 +1,155 @@
-<!DOCTYPE html>
-<html lang="ro">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Universul Luminii — de Darian C</title>
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<header>
-  <div class="logo">UNIVERSUL LUMINII <span>de Darian C</span></div>
-  <nav>
-    <a href="#carti-fl">Cărți FL</a>
-    <a href="#carti-cz">Cărți CZ</a>
-    <a href="#muzica">Muzică</a>
-    <a href="#serial">Serial</a>
-    <a href="#personaje">Personaje</a>
-    <a href="#despre">Despre</a>
-  </nav>
-</header>
+<!doctype html><html lang="ro"><head><meta charset="utf-8"><meta name="claude:viewport-fit-sides" content="cover"><title>Universul Luminii</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Hanken+Grotesk:wght@400;500;600&display=swap"><style>
+:root{
+  --bg:#07090f; --bg2:#0d1220; --panel:#111827; --line:#2a3350;
+  --gold:#e3b866; --gold2:#f6dca0; --ink:#eceff7; --mute:#9aa4bf;
+  --fl:#6fb7ff; --cz:#c9d3e6; --st:#e08a5a;
+  --serif:"Cormorant Garamond",Georgia,serif; --sans:"Hanken Grotesk",system-ui,sans-serif;
+  --padL:max(16px,env(safe-area-inset-left)); --padR:max(16px,env(safe-area-inset-right));
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);padding-left:var(--padL);padding-right:var(--padR);overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(1200px 700px at 50% -10%,#1b2447 0,transparent 60%),radial-gradient(900px 600px at 100% 40%,#2a1a30 0,transparent 60%),var(--bg)}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto}
+nav{position:sticky;top:0;z-index:20;display:flex;gap:6px;align-items:center;justify-content:space-between;padding:10px 0;backdrop-filter:blur(10px);background:linear-gradient(#07090fe6,#07090f99)}
+nav b{font:600 20px var(--serif);color:var(--gold);letter-spacing:.04em}
+nav div{display:flex;gap:4px;flex-wrap:wrap}
+nav a{text-decoration:none;font-size:14px;padding:6px 10px;border-radius:99px;color:var(--mute)}
+nav a:hover{color:var(--gold2);background:#ffffff0d}
+h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.1}
+.hero{text-align:center;padding:28px 0 8px}
+.hero h1{font-size:clamp(38px,7vw,76px);color:var(--gold2);letter-spacing:.02em;text-shadow:0 0 40px #e3b86644}
+.hero p.tag{font:italic 500 clamp(18px,2.6vw,26px) var(--serif);color:var(--mute);margin:8px 0 22px}
+.map{position:relative;border:1px solid #e3b86655;border-radius:14px;overflow:hidden;box-shadow:0 0 0 6px #e3b8660d,0 30px 80px #000a;background:#000}
+.map img{display:block;width:100%;height:auto}
+.hot{position:absolute;transform:translate(-50%,-50%);width:clamp(54px,9vw,120px);aspect-ratio:1;border-radius:50%;border:2px solid var(--gold2);background:radial-gradient(#f6dca033,transparent 65%);cursor:pointer;animation:pulse 2.6s infinite;text-decoration:none;display:block}
+.hot span{position:absolute;left:50%;top:calc(100% + 6px);transform:translateX(-50%);white-space:nowrap;font:600 13px var(--sans);background:#07090fdd;color:var(--gold2);padding:3px 10px;border-radius:99px;opacity:0;transition:.2s;pointer-events:none}
+.hot:hover span,.hot:focus-visible span{opacity:1}
+@keyframes pulse{0%{box-shadow:0 0 0 0 #f6dca077}70%{box-shadow:0 0 0 22px #f6dca000}100%{box-shadow:0 0 0 0 #f6dca000}}
+.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:16px 0 0}
+.chip{text-decoration:none;font-size:14px;padding:8px 14px;border:1px solid var(--line);border-radius:99px;background:#ffffff08}
+.chip:hover{border-color:var(--gold)}
+.chip i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px}
+section{padding:64px 0 8px;scroll-margin-top:50px}
+section>h2{font-size:clamp(30px,4.4vw,46px);color:var(--gold2)}
+section>p.lead{color:var(--mute);margin:6px 0 24px;max-width:62ch}
+h3.grp{font-size:26px;margin:26px 0 12px;display:flex;align-items:center;gap:10px}
+h3.grp i{width:12px;height:12px;border-radius:50%}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}
+.card{background:linear-gradient(#131a2c,#0e1424);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.cover{aspect-ratio:3/4;position:relative;display:flex;flex-direction:column;justify-content:space-between;padding:18px;text-align:center;background:var(--c);isolation:isolate}
+.cover::before{content:"";position:absolute;inset:10px;border:1px solid #ffffff44;border-radius:6px;z-index:-1}
+.cover::after{content:"";position:absolute;inset:0;z-index:-2;background:radial-gradient(circle at 50% 30%,#ffffff2a,transparent 60%)}
+.cover small{font:600 11px var(--sans);letter-spacing:.2em;text-transform:uppercase;opacity:.85}
+.cover h4{font:700 clamp(24px,3vw,30px)/1.05 var(--serif);text-shadow:0 2px 12px #0008}
+.cover em{font:italic 500 15px var(--serif);opacity:.9}
+.cover .n{font:600 46px var(--serif);opacity:.9}
+.body{padding:14px;display:flex;flex-direction:column;gap:10px;flex:1}
+.body p{font-size:14px;color:var(--mute);flex:1}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+button,.btn{font:600 14px var(--sans);color:var(--ink);background:#ffffff0d;border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+button:hover,.btn:hover{border-color:var(--gold)}
+.pri{background:var(--gold);color:#1a1405;border-color:var(--gold)}
+.pri:hover{background:var(--gold2)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+/* audio */
+.player{display:grid;grid-template-columns:1fr;gap:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel)}
+@media(min-width:800px){.player{grid-template-columns:340px 1fr}}
+.now{padding:22px;background:radial-gradient(circle at 50% 0,#3a2b55,#111827 70%);display:flex;flex-direction:column;gap:14px;justify-content:center}
+.disc{width:min(200px,60%);aspect-ratio:1;margin:0 auto;border-radius:50%;background:conic-gradient(from 0,#e3b866,#2a3350,#e3b866,#2a3350,#e3b866);border:6px solid #0008;position:relative}
+.disc::after{content:"";position:absolute;inset:38%;background:var(--bg);border-radius:50%;border:2px solid var(--gold)}
+.disc.on{animation:spin 8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.now h3{font-size:24px;text-align:center}
+.now .sub{text-align:center;color:var(--mute);font-size:14px}
+.seek{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mute)}
+input[type=range]{flex:1;accent-color:var(--gold)}
+.ctl{display:flex;justify-content:center;gap:10px}
+.ctl button{min-width:44px;min-height:44px;justify-content:center;border-radius:50%}
+.ctl .pri{width:56px;height:56px;font-size:20px}
+.tracks{list-style:none;padding:0;max-height:420px;overflow:auto}
+.tracks li{display:flex;gap:12px;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line);cursor:pointer}
+.tracks li:hover{background:#ffffff08}
+.tracks li.cur{background:#e3b86614;color:var(--gold2)}
+.tracks li span.t{flex:1}
+.tracks li small{color:var(--mute)}
+/* video */
+.vcard{cursor:pointer}
+.vthumb{aspect-ratio:16/9;background:#000 center/cover;position:relative}
+.vthumb::after{content:"▶";position:absolute;inset:0;display:grid;place-items:center;font-size:44px;color:#fff;text-shadow:0 2px 20px #000;background:#0003}
+.vcard:hover .vthumb::after{background:#0000}
+/* modal */
+.modal{position:fixed;inset:0;z-index:50;background:#000d;display:none;align-items:center;justify-content:center;padding:12px}
+.modal.open{display:flex}
+.box{width:min(1000px,100%);max-height:100%;background:#0b0f1a;border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.bar{display:flex;gap:8px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.bar .ttl{font:600 18px var(--serif);flex:1;min-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--gold2)}
+.bar button{padding:6px 10px}
+.bar input[type=number]{width:62px;background:#0008;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:5px}
+.box video{width:100%;max-height:80vh;background:#000}
+.box img.big{max-width:100%;max-height:85vh;margin:0 auto;display:block}
+.stage{overflow:auto;flex:1;background:#1a1f2e;display:flex;gap:6px;justify-content:center;padding:10px;min-height:200px;touch-action:pan-y pinch-zoom}
+.stage canvas{background:#fff;box-shadow:0 4px 30px #0008;max-width:none;flex:0 0 auto;align-self:flex-start}
+.msg{color:var(--mute);padding:30px;text-align:center}
+#rd .box{height:calc(100vh - 24px);height:calc(100dvh - 24px)}
+/* library */
+.upl{border:1px dashed #e3b86688;border-radius:12px;padding:16px;margin-bottom:22px;display:none;background:#e3b86608}
+.upl.show{display:block}
+.upl form{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));align-items:end}
+.upl label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+.upl input,.upl select,.upl textarea{font:15px var(--sans);background:#0008;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px;width:100%}
+.tracks .btns button{padding:4px 8px;font-size:12px}
+.ep{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;align-items:start;margin-bottom:26px}
+@media(max-width:760px){.ep{grid-template-columns:1fr}}
+.ep .txt h3{font-size:28px;color:var(--gold2);margin-bottom:8px}.ep .txt p{white-space:pre-wrap;color:var(--ink);opacity:.9}.ep .txt .ph{color:var(--mute);font-style:italic}
+.ep .vthumb{border-radius:12px;border:1px solid var(--line)}
+.ch .cv{aspect-ratio:3/4;background:linear-gradient(160deg,#243055,#0c101c) center/cover;display:grid;place-items:center;font:700 64px var(--serif);color:var(--gold)}
+.ch q{display:block;font:italic 500 20px/1.35 var(--serif);color:var(--gold2);quotes:"„" "”"}
+.fold{cursor:pointer}.fold .cv{aspect-ratio:3/2;background:#000 center/cover;position:relative}
+.fold .cv b{position:absolute;right:8px;bottom:8px;background:#000b;color:var(--gold2);padding:2px 10px;border-radius:99px;font-size:13px}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;padding:12px;overflow:auto}
+.thumbs div{position:relative}.thumbs img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;cursor:pointer;display:block}
+.thumbs button{position:absolute;top:4px;right:4px;padding:2px 7px}
+.pager{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:50px 0 0}
+.pager .btn{padding:12px 20px;font-size:16px}
+.fl-form{display:grid;gap:10px;padding:14px}
+.fl-form label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+.fl-form input,.fl-form textarea{font:15px var(--sans);background:#0008;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px;width:100%}
+.upl h4{font:600 20px var(--serif);color:var(--gold2);margin:14px 0 8px}
+.upl .errs{color:#ffb4a2;font-size:13px;white-space:pre-wrap}
+.upl .full{grid-column:1/-1}
+.status{font-size:14px;color:var(--gold2);min-height:20px}
+.icon{font-size:40px;display:grid;place-items:center;aspect-ratio:16/9;background:#0b0f1a}
+.tagk{font-size:12px;color:var(--gold);letter-spacing:.12em;text-transform:uppercase}
+footer{margin:70px 0 30px;text-align:center;color:var(--mute);border-top:1px solid var(--line);padding-top:26px}
+footer b{font:italic 500 24px var(--serif);color:var(--gold2);display:block;margin-bottom:6px}
 
-<section class="hero">
-  <img src="images/harta.jpg" alt="Harta Universului Luminii">
-  <div class="hero-text">
-    <h1>UNIVERSUL LUMINII</h1>
-    <p>O singură lume. Trei tărâmuri. O soartă comună.</p>
-    <div class="hero-buttons">
-      <a href="#carti-fl">Vest — Fiicele Stelei</a>
-      <a href="#carti-cz">Mijloc — Cenușa și Zăpada</a>
-      <a href="#carti-cz">Est — Țara Dariei</a>
-    </div>
-  </div>
-</section>
-
-<section id="muzica">
-  <h2>Muzică — se aude aleatoriu la deschidere</h2>
-  <p>Apasă Play. Fișierele tale MP3 trebuie puse în folderul <code>/music/</code> cu exact aceste nume:</p>
-  <div class="music-list">
-    <div class="track"><b>Ash and Snow</b><br><audio controls src="music/ash-and-snow.mp3"></audio></div>
-    <div class="track"><b>Hold the Flame</b><br><audio controls src="music/hold-the-flame.mp3"></audio></div>
-    <div class="track"><b>The Snow Remembers</b><br><audio controls src="music/the-snow-remembers.mp3"></audio></div>
-  </div>
-  <p class="hint">Dacă un fișier lipsește, playerul va apărea gol — pune fișierul MP3 în folder și dă Refresh.</p>
-</section>
-
-<section id="carti-fl">
-  <h2>Fiicele Stelei</h2>
-  <div class="grid">
-    <div class="card"><h3>Vol. I</h3><p>Jasmine visează. Pumnalul. Primul ecou.</p><a href="pdfs/fiicele-stelei-vol1.pdf">Descarcă PDF</a></div>
-    <div class="card"><h3>Vol. II</h3><p>Ariana devine stea. Elara devine regină.</p><a href="pdfs/fiicele-stelei-vol2.pdf">Descarcă PDF</a></div>
-    <div class="card"><h3>Vol. III</h3><p>Darian îi face inelul Aureliei.</p><a href="pdfs/fiicele-stelei-vol3.pdf">Descarcă PDF</a></div>
-    <div class="card"><h3>Vol. III — Ediția Ilustrată</h3><p>Ediția ilustrată.</p><a href="pdfs/fiicele-stelei-vol3-ilustrata.pdf">Descarcă PDF</a></div>
-  </div>
-  <p class="hint">Pune PDF-urile în folderul <code>/pdfs/</code> cu exact aceste nume.</p>
-</section>
-
-<section id="carti-cz">
-  <h2>Cenușa și Zăpada</h2>
-  <div class="grid">
-    <div class="card"><img src="images/poster_vol1.jpg"><h3>Vol. I — Femeia Cenușii</h3><p>Daria pe plajă, cu sare pe buze. Pana se ridică.</p><a href="pdfs/cenusa-si-zapada-vol1.pdf">Descarcă PDF</a></div>
-    <div class="card"><img src="images/poster_vol2.jpg"><h3>Vol. II — Inima Înghețului</h3><p>Sanna cu pâinea. Joran alege. Arla navighează.</p><a href="pdfs/cenusa-si-zapada-vol2.pdf">Descarcă PDF</a></div>
-    <div class="card"><img src="images/poster_vol3.jpg"><h3>Vol. III</h3><p>Arla o duce pe Daria acasă, cu sute de nave în urmă.</p><a href="pdfs/cenusa-si-zapada-vol3.pdf">Descarcă PDF</a></div>
-  </div>
-</section>
-
-<section id="serial">
-  <h2>Serial</h2>
-  <div class="grid">
-    <div class="card"><h3>Episodul I — The First Echo</h3><p>4:40</p></div>
-    <div class="card"><h3>Episodul II — The Dream of the North</h3><p>4:04</p></div>
-  </div>
-  <p class="hint">Pentru episoade video, pune fișierele MP4 în folderul principal și adaugă un tag &lt;video&gt; aici.</p>
-</section>
-
-<section id="personaje">
-  <h2>Personaje</h2>
-  <ul>
-    <li><b>Daria</b> — Regina Focului</li>
-    <li><b>Joran</b> — cel care poartă vina</li>
-    <li><b>Drakon</b> — dragonul cu brumă pe solzi</li>
-    <li><b>Spirit</b> — lupul care merge noaptea</li>
-    <li><b>Sanna</b> — Sansa, Regina Nordului, cea care rămâne și hrănește</li>
-    <li><b>Arla</b> — Arya, Navigatoarea, cea care duce</li>
-    <li><b>Elara</b> — Regina cu două stele pe steaguri</li>
-    <li><b>Ilva, Runa</b></li>
-  </ul>
-  <p><b>Regula de aur: Arla duce. Sanna rămâne.</b></p>
-</section>
-
-<section id="despre">
-  <h2>Despre</h2>
-  <p>Universul Luminii este o lume fantasy comună în care se desfășoară două epopei: Fiicele Stelei și Cenușa și Zăpada. Prima spune povestea descoperirii și a speranței. A doua spune povestea memoriei, consecințelor și reconstrucției. Poți începe cu oricare dintre povești. Dar dacă le citești pe amândouă, s-ar putea să descoperi că lumea este mai mare decât ai crezut.</p>
-  <h3>Legături între serii — Nu explicăm. Doar enumerăm.</h3>
-  <ul><li>Regina Elara</li><li>Arla și călătoria spre vest</li><li>Simbolul Stelei</li><li>Marea Amintirilor</li></ul>
-  <p><i>„Avea două stele pe steaguri, iar numele reginei lor era Elara!"</i> — doar pentru cei care au citit amândouă.</p>
-  <p>Cronologia: 50 de ani între serii. Vest — Fiicele Stelei. Mijloc — Cenușa și Zăpada. Est — Țara Dariei.</p>
-</section>
-
-<footer>© Darian C — Universul Luminii</footer>
-<script src="script.js"></script>
-</body>
-</html>
+.map .tw{position:absolute;width:clamp(44px,7vw,110px);aspect-ratio:1;pointer-events:none;mix-blend-mode:screen;--c:#ffe9a8;transform:translate(-50%,-50%) scale(var(--s,1));background:radial-gradient(circle,#fff 0,var(--c) 7%,transparent 45%);animation:tw 3.4s ease-in-out infinite}
+.map .tw::before,.map .tw::after{content:"";position:absolute;left:50%;top:50%;width:100%;height:2px;background:linear-gradient(90deg,transparent,var(--c),transparent);transform:translate(-50%,-50%)}
+.map .tw::after{width:2px;height:100%;background:linear-gradient(transparent,var(--c),transparent)}
+@keyframes tw{0%,100%{opacity:.25;transform:translate(-50%,-50%) scale(calc(var(--s,1)*.7))}50%{opacity:1;transform:translate(-50%,-50%) scale(calc(var(--s,1)*1.12))}}
+.vortex{position:absolute;left:50.5%;top:37.6%;width:10%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:url(f/harta.jpg) 50.56% 35.4%/1000% auto no-repeat;-webkit-mask-image:radial-gradient(circle,#000 52%,transparent 70%);mask-image:radial-gradient(circle,#000 52%,transparent 70%);animation:vs 50s linear infinite;pointer-events:none}
+@keyframes vs{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.grps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin:26px 0 10px}
+.grps h3{font-size:24px;color:var(--gold2);margin-bottom:8px}.grps div{display:flex;flex-wrap:wrap;gap:8px}
+#snd{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:14px;z-index:30;border-radius:99px;background:#0d1220dd}
+@media(prefers-reduced-motion:reduce){.vortex,.map .tw{animation:none}}</style></head><body><div class="wrap"><div style="height:14px"></div>
+<div class="map"><picture><source media="(max-width:700px)" srcset="f/harta_m.jpg"><img src="f/harta.jpg" alt="Harta Universului Luminii" width="1536" height="1024"></picture>
+<div class="vortex"></div>
+<i class="tw" style="left:50%;top:7%;--s:1"></i><i class="tw" style="left:56.3%;top:8.2%;--s:.75;--c:#bcd0ff;animation-delay:1.3s"></i>
+<a class="hot" href="carti-fl.html" style="left:26.7%;top:32%" aria-label="Fiicele Luminii"><span>Fiicele Luminii</span></a>
+<a class="hot" href="carti-cz.html" style="left:76%;top:32%" aria-label="Cenușa și Zăpada"><span>Cenușa și Zăpada</span></a>
+<a class="hot" href="despre.html" style="left:49.5%;top:65%" aria-label="Despre univers"><span>Despre univers</span></a></div>
+<div class="grps"><section style="padding:0"><h3>Fiicele Luminii</h3><div><a class="chip" href="carti-fl.html">Cărți</a><a class="chip" href="muzica-fl.html">Muzică</a><a class="chip" href="imagini-fl.html">Imagini</a><a class="chip" href="serial.html">Serial</a></div></section><section style="padding:0"><h3>Cenușa și Zăpada</h3><div><a class="chip" href="carti-cz.html">Cărți</a><a class="chip" href="muzica-cz.html">Muzică</a><a class="chip" href="imagini-cz.html">Imagini</a></div></section><section style="padding:0"><h3>Universul</h3><div><a class="chip" href="personaje.html">Personaje</a><a class="chip" href="despre.html">Despre</a></div></section></div>
+<button id="snd" aria-label="Muzică">♫</button>
+<script>
+(function(){var T=[],au=new Audio(),muted=false,started=false;au.volume=.6;
+function pick(){if(!T.length)return Promise.reject();au.src=T[Math.floor(Math.random()*T.length)];return au.play()}
+function go(){if(muted||started)return;started=true;pick().catch(function(){started=false})}
+au.onended=function(){started=false;go()};au.onplay=function(){document.getElementById("snd").textContent="♫ ⏸"};au.onpause=function(){document.getElementById("snd").textContent="♫ ▶"};
+["pointerdown","keydown","touchstart"].forEach(function(ev){addEventListener(ev,function(e){if(e.target.closest&&e.target.closest("#snd"))return;go()},{once:false})});
+document.getElementById("snd").onclick=function(){if(au.paused){muted=false;if(!au.src)pick();else au.play()}else{muted=true;au.pause()}};
+fetch("catalog.json",{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){T=(j.items||[]).filter(function(i){return i.kind==="audio"&&i.url}).map(function(i){return i.url})}).catch(function(){});
+go();})();
+</script></div></body></html>

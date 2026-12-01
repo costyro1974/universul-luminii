@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Administrare · Universul Luminii</title>
+<style>
+:root{--bg:#07090f;--panel:#111827;--line:#2a3350;--gold:#e3b866;--gold2:#f6dca0;--ink:#eceff7;--mute:#9aa4bf}
+*{box-sizing:border-box;margin:0}
+body{background:#07090f;color:var(--ink);font:16px/1.55 system-ui,Segoe UI,Roboto,sans-serif;padding:16px max(16px,env(safe-area-inset-right)) 60px max(16px,env(safe-area-inset-left))}
+main{max-width:900px;margin:0 auto}
+h1{font:600 34px Georgia,serif;color:var(--gold2);margin:14px 0 4px}
+h2{font:600 22px Georgia,serif;color:var(--gold2);margin:26px 0 10px}
+p.m{color:var(--mute);font-size:14px}
+section{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:16px;margin-top:16px}
+label{display:grid;gap:4px;font-size:13px;color:var(--mute);margin-bottom:10px}
+input,select,textarea{font-size:15px;font-family:inherit;background:#0008;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px;width:100%}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+button{font-weight:600;font-size:14px;font-family:inherit;color:var(--ink);background:#ffffff0d;border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer}
+button:hover{border-color:var(--gold)}button:disabled{opacity:.5;cursor:wait}
+button.pri{background:var(--gold);color:#1a1405;border-color:var(--gold)}
+.st{color:var(--gold2);font-size:14px;min-height:20px;margin-top:8px}.err{color:#ffb4a2;white-space:pre-wrap;font-size:13px}
+.it{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.it b{flex:1;min-width:160px;font-weight:600}.it small{color:var(--mute)}
+.it button{padding:4px 9px;font-size:13px}
+.cat{font:600 12px system-ui;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin:16px 0 4px}
+.hide{display:none}
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:16px;width:min(520px,94vw)}
+dialog::backdrop{background:#000a}
+ol{margin:6px 0 0 20px;color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<h1>Administrare</h1>
+<p class="m">Încarci fișiere direct în site. Fiecare modificare devine vizibilă pe pagină după cam un minut.</p>
+
+<section id="sLogin">
+  <h2 style="margin-top:0">1. Conectare</h2>
+  <div class="row">
+    <label>Depozit GitHub<input id="repo" value="costyro1974/universul-luminii"></label>
+    <label>Ramură<input id="branch" value="main"></label>
+  </div>
+  <label>Token GitHub (rămâne doar în browserul tău)<input id="token" type="password" autocomplete="off" placeholder="github_pat_…"></label>
+  <label style="display:flex;gap:8px;align-items:center;grid-template-columns:none"><input type="checkbox" id="rem" style="width:auto"> Ține minte token-ul pe acest dispozitiv</label>
+  <button class="pri" id="go">Conectează</button>
+  <div class="st" id="stLogin"></div>
+  <details style="margin-top:12px"><summary class="m" style="cursor:pointer">Cum fac token-ul (o singură dată)</summary>
+    <ol>
+      <li>Pe GitHub: poza ta de profil → Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token.</li>
+      <li>Repository access: „Only select repositories” → alege universul-luminii.</li>
+      <li>Permissions → Repository permissions → <b>Contents: Read and write</b>.</li>
+      <li>Generează și copiază token-ul aici. Nu îl da nimănui; poți să-l ștergi oricând de pe GitHub.</li>
+    </ol>
+  </details>
+</section>
+
+<div id="app" class="hide">
+<section>
+  <h2 style="margin-top:0">2. Încarcă fișiere</h2>
+  <form id="uf">
+    <div class="row">
+      <label>Fișiere (poți alege mai multe)<input type="file" id="uFile" multiple></label>
+      <label>…sau un folder întreg<input type="file" id="uDir" webkitdirectory multiple></label>
+    </div>
+    <div class="row">
+      <label>Unde apare<select id="uCat"></select></label>
+      <label>Folder / album (pentru imagini)<input id="uFolder" placeholder="ex. Fiicele Stelei Vol. 1"></label>
+    </div>
+    <label>Titlu (doar dacă e un singur fișier)<input id="uTitle"></label>
+    <label>Descriere (opțional)<textarea id="uDesc" rows="2"></textarea></label>
+    <button class="pri" type="submit">Încarcă</button>
+    <div class="st" id="uSt"></div><div class="err" id="uErr"></div>
+  </form>
+  <h2>Sau adaugă un link (YouTube sau alt URL)</h2>
+  <form id="lf">
+    <label>Adresa (https://…)<input id="lUrl" type="url" required></label>
+    <div class="row">
+      <label>Titlu<input id="lTitle" required></label>
+      <label>Unde apare<select id="lCat"></select></label>
+    </div>
+    <label>Descriere / explicația episodului<textarea id="lDesc" rows="3"></textarea></label>
+    <button class="pri" type="submit">Adaugă link</button><div class="st" id="lSt"></div>
+  </form>
+</section>
+<section>
+  <h2 style="margin-top:0">3. Ce e pe site</h2>
+  <p class="m">Editezi nume și descrieri, schimbi ordinea sau ștergi.</p>
+  <div id="list"></div>
+</section>
+</div>
+</main>
+
+<dialog id="dlg"><form method="dialog" id="df"></form></dialog>
+
+<script>
+(function(){
+"use strict";
+var $=function(i){return document.getElementById(i)};
+var CATS=[["fl","Cărți · Fiicele Luminii"],["cz","Cărți · Cenușa și Zăpada"],["mfl","Muzică · Fiicele Luminii"],["mcz","Muzică · Cenușa și Zăpada"],["gfl","Imagini · Fiicele Luminii"],["gcz","Imagini · Cenușa și Zăpada"],["serial","Serial · Fiicele Stelei S1"],["pers","Personaje"]];
+var S={repo:"",branch:"main",token:"",cat:{items:[]},sha:null};
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+CATS.forEach(function(c){["uCat","lCat"].forEach(function(id){var o=el("option","",c[1]);o.value=c[0];$(id).appendChild(o)})});
+try{var t0=localStorage.getItem("ul_tok");if(t0){$("token").value=t0;$("rem").checked=true}var r0=localStorage.getItem("ul_repo");if(r0)$("repo").value=r0}catch(e){}
+
+/* ---- GitHub API ---- */
+function gh(path,opt){
+  opt=opt||{};
+  return fetch("https://api.github.com"+path,{method:opt.method||"GET",headers:{"Authorization":"Bearer "+S.token,"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28","Content-Type":"application/json"},body:opt.body?JSON.stringify(opt.body):undefined}).then(function(r){
+    return r.text().then(function(t){var j=null;try{j=t?JSON.parse(t):null}catch(e){}
+      if(!r.ok){var e=new Error((j&&j.message)||("HTTP "+r.status));e.status=r.status;throw e}
+      return j})});
+}
+function enc(p){return p.split("/").map(encodeURIComponent).join("/")}
+function b64utf8(s){var b=new TextEncoder().encode(s),o="";for(var i=0;i<b.length;i+=8192)o+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(o)}
+function unb64utf8(s){var b=atob(s.replace(/\s/g,"")),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new TextDecoder().decode(u)}
+function fileB64(f){return new Promise(function(res,rej){var fr=new FileReader();fr.onload=function(){res(String(fr.result).split(",")[1])};fr.onerror=function(){rej(new Error("Nu pot citi fișierul"))};fr.readAsDataURL(f)})}
+function loadCatalog(){
+  return gh("/repos/"+S.repo+"/contents/catalog.json?ref="+encodeURIComponent(S.branch)).then(function(r){S.sha=r.sha;S.cat=JSON.parse(unb64utf8(r.content));if(!S.cat.items)S.cat.items=[]}).catch(function(e){if(e.status===404){S.sha=null;S.cat={items:[]}}else throw e});
+}
+function saveCatalog(msg){
+  var body={message:msg,content:b64utf8(JSON.stringify(S.cat,null,1)),branch:S.branch};if(S.sha)body.sha=S.sha;
+  return gh("/repos/"+S.repo+"/contents/catalog.json",{method:"PUT",body:body}).then(function(r){S.sha=r.content.sha});
+}
+function mutate(fn,msg){
+  var n=0;
+  function attempt(){return loadCatalog().then(function(){fn(S.cat);return saveCatalog(msg)}).catch(function(e){if((e.status===409||e.status===422)&&++n<3)return attempt();throw e})}
+  return attempt();
+}
+function putFile(path,f){return fileB64(f).then(function(b){return gh("/repos/"+S.repo+"/contents/"+enc(path),{method:"PUT",body:{message:"Încărcat: "+f.name,content:b,branch:S.branch}})})}
+function delFile(path){return gh("/repos/"+S.repo+"/contents/"+enc(path)+"?ref="+encodeURIComponent(S.branch)).then(function(r){return gh("/repos/"+S.repo+"/contents/"+enc(path),{method:"DELETE",body:{message:"Șters: "+path,sha:r.sha,branch:S.branch}})})}
+function slug(n){var i=n.lastIndexOf("."),ext=i>0?n.slice(i).toLowerCase():"",b=i>0?n.slice(0,i):n;
+  b=b.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,60)||"fisier";
+  return b+ext.replace(/[^a-z0-9.]/g,"")}
+function kindOf(n,ct){ct=ct||"";if(/\.pdf$/i.test(n))return"pdf";if(/\.(mp3|m4a|wav|ogg)$/i.test(n)||/^audio/.test(ct))return"audio";if(/\.(mp4|webm|mov)$/i.test(n)||/^video/.test(ct))return"video";if(/\.(png|jpe?g|webp|gif|svg)$/i.test(n)||/^image/.test(ct))return"image";return"file"}
+function ytId(u){var m=/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([\w-]{11})/.exec(u||"");return m?m[1]:null}
+function errtxt(e){return e&&e.message?e.message+(e.status?" ("+e.status+")":""):String(e)}
+
+/* ---- login ---- */
+$("go").onclick=function(){
+  S.repo=$("repo").value.trim();S.branch=$("branch").value.trim()||"main";S.token=$("token").value.trim();
+  if(!S.repo||!S.token){$("stLogin").textContent="Completează depozitul și token-ul.";return}
+  $("stLogin").textContent="Se conectează…";$("go").disabled=true;
+  gh("/repos/"+S.repo).then(function(r){
+    if(r.permissions&&r.permissions.push===false)throw new Error("Token-ul nu are voie să scrie în depozit (Contents: Read and write).");
+    return loadCatalog()}).then(function(){
+    try{if($("rem").checked){localStorage.setItem("ul_tok",S.token);localStorage.setItem("ul_repo",S.repo)}else localStorage.removeItem("ul_tok")}catch(e){}
+    $("stLogin").textContent="Conectat la "+S.repo+" ("+S.cat.items.length+" elemente în catalog).";$("app").classList.remove("hide");render();
+  }).catch(function(e){$("stLogin").textContent="Nu a mers: "+errtxt(e)}).then(function(){$("go").disabled=false});
+};
+
+/* ---- list ---- */
+function sorted(c){return S.cat.items.filter(function(r){return r.cat===c}).sort(function(a,b){return(a.ord||0)-(b.ord||0)})}
+function render(){
+  var L=$("list");L.replaceChildren();
+  CATS.forEach(function(c){var l=sorted(c[0]);if(!l.length)return;L.append(el("div","cat",c[1]+" · "+l.length));
+    l.forEach(function(r){var d=el("div","it"),b=el("b","",r.title);d.append(b,el("small","",r.kind+(r.folder?" · "+r.folder:"")));
+      var ed=el("button","","✎ Editează");ed.onclick=function(){editDlg(r)};
+      var up=el("button","","↑");up.onclick=function(){move(r,l,-1)};var dn=el("button","","↓");dn.onclick=function(){move(r,l,1)};
+      var del=el("button","","✕ Șterge");del.onclick=function(){remove(r)};
+      d.append(ed,up,dn,del);L.append(d)})});
+  if(!S.cat.items.length)L.append(el("p","m","Catalogul e gol."));
+}
+function busy(m){$("stLogin").textContent=m}
+function move(r,l,dir){var i=l.indexOf(r),j=i+dir;if(j<0||j>=l.length)return;var a=r.id,b=l[j].id;
+  mutate(function(c){var x=c.items.find(function(k){return k.id===a}),y=c.items.find(function(k){return k.id===b});if(!x||!y)return;
+    var oa=x.ord||0,ob=y.ord||0;if(oa===ob){oa=i*10+10;ob=j*10+10}x.ord=ob;y.ord=oa},"Ordine").then(render).catch(function(e){alert("Nu s-a salvat: "+errtxt(e))})}
+function remove(r){
+  if(!confirm("Ștergi „"+r.title+"”?"))return;
+  mutate(function(c){c.items=c.items.filter(function(k){return k.id!==r.id})},"Șters din catalog: "+r.title).then(function(){
+    render();var ps=[];if(r.url&&/^u\//.test(r.url))ps.push(delFile(r.url));if(r.pic&&/^u\//.test(r.pic))ps.push(delFile(r.pic));return Promise.all(ps.map(function(p){return p.catch(function(){})}))
+  }).catch(function(e){alert("Nu s-a șters: "+errtxt(e))});
+}
+function editDlg(r){
+  var f=$("df");f.replaceChildren();
+  function fld(label,val,ta){var l=el("label","",label),i=document.createElement(ta?"textarea":"input");if(ta)i.rows=4;i.value=val||"";l.append(i);f.append(l);return i}
+  var t=fld("Titlu / nume",r.title),d=fld("Descriere / explicație",r.desc,true),x={},pf=null;
+  if(r.kind==="image"&&r.cat!=="pers")x.folder=fld("Folder (gol = fără folder)",r.folder);
+  if(r.cat==="pers"){x.realm=fld("Tărâm",r.realm);x.quote=fld("Replică memorabilă",r.quote,true);var l=el("label","","Portret (imagine)");pf=document.createElement("input");pf.type="file";pf.accept="image/*";l.append(pf);f.append(l)}
+  if(r.url&&/^https?:/.test(r.url))x.url=fld("Adresa (URL)",r.url);
+  var row=el("div");row.style.cssText="display:flex;gap:8px";var sv=el("button","pri","Salvează");sv.type="button";var cx=el("button","","Renunță");cx.type="button";cx.onclick=function(){$("dlg").close()};row.append(sv,cx);f.append(row);
+  var msg=el("div","st");f.append(msg);
+  sv.onclick=function(){sv.disabled=true;msg.textContent="Se salvează…";
+    var o={title:t.value.trim()||r.title,desc:d.value.trim()};Object.keys(x).forEach(function(k){o[k]=x[k].value.trim()});
+    var up=pf&&pf.files[0]?(function(){var p="u/"+Date.now().toString(36)+"-"+slug(pf.files[0].name);return putFile(p,pf.files[0]).then(function(){o.pic=p})})():Promise.resolve();
+    up.then(function(){return mutate(function(c){var k=c.items.find(function(z){return z.id===r.id});if(k)Object.assign(k,o)},"Editat: "+o.title)}).then(function(){$("dlg").close();render()}).catch(function(e){msg.textContent="Eroare: "+errtxt(e)}).then(function(){sv.disabled=false});
+  };
+  $("dlg").showModal();
+}
+
+/* ---- upload ---- */
+$("uf").onsubmit=function(e){
+  e.preventDefault();var st=$("uSt"),er=$("uErr");er.textContent="";
+  var files=[].slice.call($("uFile").files).concat([].slice.call($("uDir").files)).filter(function(f){return kindOf(f.name,f.type)!=="file"});
+  if(!files.length){st.textContent="Alege fișiere sau un folder.";return}
+  files.sort(function(a,b){return a.name.localeCompare(b.name,undefined,{numeric:true})});
+  var dir="";for(var k=0;k<files.length;k++){var p=files[k].webkitRelativePath;if(p&&p.indexOf("/")>0){dir=p.split("/")[0];break}}
+  var cat=$("uCat").value,folder=$("uFolder").value.trim()||dir,desc=$("uDesc").value.trim(),one=files.length===1?$("uTitle").value.trim():"";
+  var base=sorted(cat).reduce(function(m,r){return Math.max(m,r.ord||0)},0),rows=[],fails=[],i=0,btn=e.target.querySelector("button[type=submit]");btn.disabled=true;
+  var stamp=Date.now().toString(36);
+  function next(){
+    if(i>=files.length){
+      if(!rows.length){st.textContent="Nu s-a încărcat nimic.";er.textContent=fails.join("\n");btn.disabled=false;return}
+      st.textContent="Se actualizează catalogul…";
+      mutate(function(c){rows.forEach(function(r){c.items.push(r)})},"Adăugat "+rows.length+" elemente").then(function(){
+        st.textContent="Gata: "+rows.length+" din "+files.length+" adăugate. Apar pe site în cam un minut.";if(!fails.length)$("uf").reset();er.textContent=fails.length?"Nu s-au încărcat:\n"+fails.join("\n"):"";render();
+      }).catch(function(x){st.textContent="Fișierele sunt încărcate, dar catalogul nu s-a salvat: "+errtxt(x)}).then(function(){btn.disabled=false});
+      return;
+    }
+    var f=files[i++],kind=kindOf(f.name,f.type),path="u/"+stamp+"-"+i+"-"+slug(f.name);
+    st.textContent="Se încarcă "+i+" din "+files.length+": "+f.name+" …";
+    if(f.size>95*1048576){fails.push(f.name+" — peste 95 MB (limita GitHub)");return next()}
+    putFile(path,f).then(function(){
+      var row={id:"u"+stamp+i,kind:kind,cat:cat,title:one||f.name.replace(/\.[^.]+$/,""),desc:desc,url:path,ord:base+10*i};
+      if(kind==="image"&&folder&&cat!=="pers")row.folder=folder;rows.push(row);
+    }).catch(function(x){fails.push(f.name+" — "+errtxt(x))}).then(function(){setTimeout(next,400)});
+  }
+  next();
+};
+$("lf").onsubmit=function(e){
+  e.preventDefault();var u=$("lUrl").value.trim(),st=$("lSt");
+  if(!/^https:\/\//i.test(u)){st.textContent="Adresa trebuie să înceapă cu https://";return}
+  var cat=$("lCat").value,y=ytId(u),kind=y?"video":/\.(mp3|m4a|ogg|wav)(\?|$)/i.test(u)?"audio":/\.pdf(\?|$)/i.test(u)?"pdf":/\.(png|jpe?g|webp)(\?|$)/i.test(u)?"image":/\.(mp4|webm)(\?|$)/i.test(u)?"video":"link";
+  var base=sorted(cat).reduce(function(m,r){return Math.max(m,r.ord||0)},0);
+  st.textContent="Se salvează…";
+  mutate(function(c){c.items.push({id:"l"+Date.now().toString(36),kind:kind,cat:cat,title:$("lTitle").value.trim(),desc:$("lDesc").value.trim(),url:u,ord:base+10})},"Link: "+$("lTitle").value.trim()).then(function(){st.textContent="Adăugat.";$("lf").reset();render()}).catch(function(x){st.textContent="Eroare: "+errtxt(x)});
+};
+})();
+</script>
+</body>
+</html>

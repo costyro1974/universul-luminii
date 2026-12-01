@@ -1,0 +1,7 @@
+UNIVERSUL LUMINII - site pentru GitHub Pages + pagină de încărcare
+
+1) Dezarhivează. În depozitul universul-luminii pe GitHub: Add file -> Upload files, trage TOT conținutul (inclusiv folderul f) și dă Commit.
+   (Înlocuiește vechiul index.html. Fișierele vechi pot rămâne sau le ștergi.)
+2) Deschide: https://costyro1974.github.io/universul-luminii/admin.html
+3) Conectare: depozit costyro1974/universul-luminii, ramura main, token GitHub (instrucțiunile sunt pe pagina de admin).
+4) Încarci muzica, episoadele, imaginile, PDF-urile din admin.html. Apar pe site în cam un minut.
