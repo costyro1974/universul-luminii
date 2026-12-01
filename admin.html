@@ -34,7 +34,7 @@ ol{margin:6px 0 0 20px;color:var(--mute);font-size:14px}
 <body>
 <main>
 <h1>Administrare</h1>
-<p class="m">Versiunea 5 · Încarci fișiere direct în site. Fiecare modificare devine vizibilă pe pagină după cam un minut.</p>
+<p class="m">Versiunea 6 · Încarci fișiere direct în site. Fiecare modificare devine vizibilă pe pagină după cam un minut.</p>
 
 <p style="margin:12px 0"><a class="btn" href="index.html" style="display:inline-block;background:#e3b866;color:#1a1405;padding:10px 16px;border-radius:8px;font-weight:600;text-decoration:none">✦ Deschide site-ul</a></p>
 <section id="sLogin">
@@ -132,7 +132,7 @@ function mutate(fn,msg){
     var n=0;
     function attempt(force){
       var p=(force||!S.loaded)?loadCatalog():Promise.resolve();
-      return p.then(function(){fn(S.cat);return saveCatalog(msg)}).catch(function(e){
+      return p.then(function(){fn(S.cat);return saveCatalog(msg)}).then(function(){updateList().catch(function(){})}).catch(function(e){
         S.loaded=false;
         if((e.status===409||e.status===422)&&++n<8)return new Promise(function(ok){setTimeout(ok,1500*n)}).then(function(){return attempt(true)});
         throw e});
@@ -140,6 +140,22 @@ function mutate(fn,msg){
     return attempt(false);
   }
   var r=Q.then(run);Q=r.catch(function(){});return r;
+}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function listHtml(){
+  var h='<!doctype html><html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Universul Luminii — lista completă</title></head><body><h1>Universul Luminii — lista completă</h1><p><a href="index.html">Pagina principală</a></p>';
+  CATS.forEach(function(c){var l=sorted(c[0]);h+='<h2>'+esc(c[1])+' (<a href="'+PAGES[c[0]]+'">pagina secțiunii</a>)</h2>';
+    h+=l.length?'<ul>'+l.map(function(r){return'<li><b>'+esc(r.title)+'</b>'+(r.realm?' — '+esc(r.realm):'')+(r.folder?' [album: '+esc(r.folder)+']':'')+(r.url?' — <a href="'+esc(r.url)+'">'+esc(r.kind)+'</a>':'')+(r.quote?'<br><i>„'+esc(r.quote)+'”</i>':'')+(r.desc?'<br>'+esc(r.desc):'')+'</li>'}).join('')+'</ul>':'<p>(gol)</p>'});
+  return h+'</body></html>';
+}
+function updateList(){
+  var n=0;
+  function attempt(){
+    return gh("/repos/"+S.repo+"/contents/lista.html?ref="+encodeURIComponent(S.branch)).then(function(r){return r.sha},function(e){if(e.status===404)return null;throw e}).then(function(sha){
+      var b={message:"Actualizat lista.html",content:b64utf8(listHtml()),branch:S.branch};if(sha)b.sha=sha;
+      return gh("/repos/"+S.repo+"/contents/lista.html",{method:"PUT",body:b})}).catch(function(e){if((e.status===409||e.status===422)&&++n<4)return new Promise(function(ok){setTimeout(ok,1500*n)}).then(attempt);throw e});
+  }
+  return attempt();
 }
 function putFile(path,f){return fileB64(f).then(function(b){return gh("/repos/"+S.repo+"/contents/"+enc(path),{method:"PUT",body:{message:"Încărcat: "+f.name,content:b,branch:S.branch}})})}
 function delFile(path){return gh("/repos/"+S.repo+"/contents/"+enc(path)+"?ref="+encodeURIComponent(S.branch)).then(function(r){return gh("/repos/"+S.repo+"/contents/"+enc(path),{method:"DELETE",body:{message:"Șters: "+path,sha:r.sha,branch:S.branch}})})}
@@ -159,7 +175,7 @@ $("go").onclick=function(){
     if(r.permissions&&r.permissions.push===false)throw new Error("Token-ul nu are voie să scrie în depozit (Contents: Read and write).");
     return loadCatalog()}).then(function(){
     try{if($("rem").checked){localStorage.setItem("ul_tok",S.token);localStorage.setItem("ul_repo",S.repo)}else localStorage.removeItem("ul_tok")}catch(e){}
-    $("stLogin").textContent="Conectat la "+S.repo+" ("+S.cat.items.length+" elemente în catalog).";$("app").classList.remove("hide");render();
+    $("stLogin").textContent="Conectat la "+S.repo+" ("+S.cat.items.length+" elemente în catalog).";$("app").classList.remove("hide");render();updateList().catch(function(){});
   }).catch(function(e){$("stLogin").textContent="Nu a mers: "+errtxt(e)}).then(function(){$("go").disabled=false});
 };
 
