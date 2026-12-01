@@ -34,7 +34,7 @@ ol{margin:6px 0 0 20px;color:var(--mute);font-size:14px}
 <body>
 <main>
 <h1>Administrare</h1>
-<p class="m">Încarci fișiere direct în site. Fiecare modificare devine vizibilă pe pagină după cam un minut.</p>
+<p class="m">Versiunea 4 · Încarci fișiere direct în site. Fiecare modificare devine vizibilă pe pagină după cam un minut.</p>
 
 <section id="sLogin">
   <h2 style="margin-top:0">1. Conectare</h2>
@@ -118,16 +118,26 @@ function b64utf8(s){var b=new TextEncoder().encode(s),o="";for(var i=0;i<b.lengt
 function unb64utf8(s){var b=atob(s.replace(/\s/g,"")),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new TextDecoder().decode(u)}
 function fileB64(f){return new Promise(function(res,rej){var fr=new FileReader();fr.onload=function(){res(String(fr.result).split(",")[1])};fr.onerror=function(){rej(new Error("Nu pot citi fișierul"))};fr.readAsDataURL(f)})}
 function loadCatalog(){
-  return gh("/repos/"+S.repo+"/contents/catalog.json?ref="+encodeURIComponent(S.branch)).then(function(r){S.sha=r.sha;S.cat=JSON.parse(unb64utf8(r.content));if(!S.cat.items)S.cat.items=[]}).catch(function(e){if(e.status===404){S.sha=null;S.cat={items:[]}}else throw e});
+  return gh("/repos/"+S.repo+"/contents/catalog.json?ref="+encodeURIComponent(S.branch)).then(function(r){S.sha=r.sha;S.cat=JSON.parse(unb64utf8(r.content));if(!S.cat.items)S.cat.items=[];S.loaded=true}).catch(function(e){if(e.status===404){S.sha=null;S.cat={items:[]};S.loaded=true}else throw e});
 }
 function saveCatalog(msg){
   var body={message:msg,content:b64utf8(JSON.stringify(S.cat,null,1)),branch:S.branch};if(S.sha)body.sha=S.sha;
   return gh("/repos/"+S.repo+"/contents/catalog.json",{method:"PUT",body:body}).then(function(r){S.sha=r.content.sha});
 }
+var Q=Promise.resolve();
 function mutate(fn,msg){
-  var n=0;
-  function attempt(){return loadCatalog().then(function(){fn(S.cat);return saveCatalog(msg)}).catch(function(e){if((e.status===409||e.status===422)&&++n<6)return new Promise(function(ok){setTimeout(ok,1200*n)}).then(attempt);throw e})}
-  return attempt();
+  function run(){
+    var n=0;
+    function attempt(force){
+      var p=(force||!S.loaded)?loadCatalog():Promise.resolve();
+      return p.then(function(){fn(S.cat);return saveCatalog(msg)}).catch(function(e){
+        S.loaded=false;
+        if((e.status===409||e.status===422)&&++n<8)return new Promise(function(ok){setTimeout(ok,1500*n)}).then(function(){return attempt(true)});
+        throw e});
+    }
+    return attempt(false);
+  }
+  var r=Q.then(run);Q=r.catch(function(){});return r;
 }
 function putFile(path,f){return fileB64(f).then(function(b){return gh("/repos/"+S.repo+"/contents/"+enc(path),{method:"PUT",body:{message:"Încărcat: "+f.name,content:b,branch:S.branch}})})}
 function delFile(path){return gh("/repos/"+S.repo+"/contents/"+enc(path)+"?ref="+encodeURIComponent(S.branch)).then(function(r){return gh("/repos/"+S.repo+"/contents/"+enc(path),{method:"DELETE",body:{message:"Șters: "+path,sha:r.sha,branch:S.branch}})})}
