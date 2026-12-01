@@ -12,17 +12,6 @@
    "ord": 10
   },
   {
-   "id": "s_fl3",
-   "kind": "pdf",
-   "cat": "fl",
-   "n": "III",
-   "title": "Steaua Dimineții",
-   "url": "f/fl3.pdf",
-   "color": "linear-gradient(160deg,#9a5a3a,#2a1420)",
-   "desc": "Darian și Aurelia, o casă de lemn și cinci ani.",
-   "ord": 30
-  },
-  {
    "id": "s_fl3i",
    "kind": "pdf",
    "cat": "fl",
