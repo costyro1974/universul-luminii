@@ -107,7 +107,8 @@ try{var t0=localStorage.getItem("ul_tok");if(t0){$("token").value=t0;$("rem").ch
 /* ---- GitHub API ---- */
 function gh(path,opt){
   opt=opt||{};
-  return fetch("https://api.github.com"+path,{method:opt.method||"GET",headers:{"Authorization":"Bearer "+S.token,"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28","Content-Type":"application/json"},body:opt.body?JSON.stringify(opt.body):undefined}).then(function(r){
+  if((opt.method||"GET")==="GET")path+=(path.indexOf("?")<0?"?":"&")+"_="+Date.now();
+  return fetch("https://api.github.com"+path,{cache:"no-store",method:opt.method||"GET",headers:{"Authorization":"Bearer "+S.token,"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28","Content-Type":"application/json"},body:opt.body?JSON.stringify(opt.body):undefined}).then(function(r){
     return r.text().then(function(t){var j=null;try{j=t?JSON.parse(t):null}catch(e){}
       if(!r.ok){var e=new Error((j&&j.message)||("HTTP "+r.status));e.status=r.status;throw e}
       return j})});
@@ -125,7 +126,7 @@ function saveCatalog(msg){
 }
 function mutate(fn,msg){
   var n=0;
-  function attempt(){return loadCatalog().then(function(){fn(S.cat);return saveCatalog(msg)}).catch(function(e){if((e.status===409||e.status===422)&&++n<3)return attempt();throw e})}
+  function attempt(){return loadCatalog().then(function(){fn(S.cat);return saveCatalog(msg)}).catch(function(e){if((e.status===409||e.status===422)&&++n<6)return new Promise(function(ok){setTimeout(ok,1200*n)}).then(attempt);throw e})}
   return attempt();
 }
 function putFile(path,f){return fileB64(f).then(function(b){return gh("/repos/"+S.repo+"/contents/"+enc(path),{method:"PUT",body:{message:"Încărcat: "+f.name,content:b,branch:S.branch}})})}
