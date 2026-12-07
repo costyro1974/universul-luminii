@@ -99,8 +99,8 @@ ol{margin:6px 0 0 20px;color:var(--mute);font-size:14px}
 (function(){
 "use strict";
 var $=function(i){return document.getElementById(i)};
-var CATS=[["fl","Cărți · Fiicele Luminii"],["cz","Cărți · Cenușa și Zăpada"],["mfl","Muzică · Fiicele Luminii"],["mcz","Muzică · Cenușa și Zăpada"],["gfl","Imagini · Fiicele Luminii"],["gcz","Imagini · Cenușa și Zăpada"],["serial","Serial · Fiicele Stelei S1"],["pers","Personaje"]];
-var PAGES={fl:"carti-fl.html",cz:"carti-cz.html",mfl:"muzica-fl.html",mcz:"muzica-cz.html",gfl:"imagini-fl.html",gcz:"imagini-cz.html",serial:"serial.html",pers:"personaje.html"};
+var CATS=[["fl","Cărți · Fiicele Luminii"],["cz","Cărți · Cenușa și Zăpada"],["mfl","Muzică · Fiicele Luminii"],["mcz","Muzică · Cenușa și Zăpada"],["gfl","Imagini · Fiicele Luminii"],["gcz","Imagini · Cenușa și Zăpada"],["serial","Serial · Fiicele Luminii"],["serialcz","Serial · Cenușa și Zăpada"],["pers","Personaje"]];
+var PAGES={fl:"carti-fl.html",cz:"carti-cz.html",mfl:"muzica-fl.html",mcz:"muzica-cz.html",gfl:"imagini-fl.html",gcz:"imagini-cz.html",serial:"serial.html",serialcz:"serial-cz.html",pers:"personaje.html"};
 var S={repo:"",branch:"main",token:"",cat:{items:[]},sha:null};
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 CATS.forEach(function(c){["uCat","lCat"].forEach(function(id){var o=el("option","",c[1]);o.value=c[0];$(id).appendChild(o)})});

@@ -134,23 +134,25 @@ footer b{font:italic 500 24px var(--serif);color:var(--gold2);display:block;marg
 .grps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin:26px 0 10px}
 .grps h3{font-size:24px;color:var(--gold2);margin-bottom:8px}.grps div{display:flex;flex-wrap:wrap;gap:8px}
 #snd{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:14px;z-index:30;border-radius:99px;background:#0d1220dd}
-@media(prefers-reduced-motion:reduce){.vortex,.map .tw{animation:none}}</style></head><body><div class="wrap"><div style="height:14px"></div>
+@media(prefers-reduced-motion:reduce){.vortex,.map .tw{animation:none}}#vb{position:absolute;left:50.5%;top:37.6%;transform:translate(-50%,-50%);width:clamp(48px,8vw,92px);aspect-ratio:1;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:5;border:2px solid var(--gold2);background:radial-gradient(#07090fcc 40%,#07090f55);color:var(--gold2);font-size:clamp(20px,3.4vw,36px)}
+#vb:hover{background:radial-gradient(#1a1405cc 40%,#e3b86655)}
+</style></head><body><div class="wrap"><div style="height:14px"></div>
 <div class="map"><picture><source media="(max-width:700px)" srcset="f/harta_m.jpg"><img src="f/harta.jpg" alt="Harta Universului Luminii" width="1536" height="1024"></picture>
 <div class="vortex"></div>
+<button id="vb" aria-label="Pornește sau oprește muzica" title="Muzică">▶</button>
 <i class="tw" style="left:50%;top:7%;--s:1"></i><i class="tw" style="left:56.3%;top:8.2%;--s:.75;--c:#bcd0ff;animation-delay:1.3s"></i>
 <a class="hot" href="carti-fl.html" style="left:26.7%;top:32%" aria-label="Fiicele Luminii"><span>Fiicele Luminii</span></a>
 <a class="hot" href="carti-cz.html" style="left:76%;top:32%" aria-label="Cenușa și Zăpada"><span>Cenușa și Zăpada</span></a>
 <a class="hot" href="despre.html" style="left:49.5%;top:65%" aria-label="Despre univers"><span>Despre univers</span></a></div>
-<div class="grps"><section style="padding:0"><h3>Fiicele Luminii</h3><div><a class="chip" href="carti-fl.html">Cărți</a><a class="chip" href="muzica-fl.html">Muzică</a><a class="chip" href="imagini-fl.html">Imagini</a><a class="chip" href="serial.html">Serial</a></div></section><section style="padding:0"><h3>Cenușa și Zăpada</h3><div><a class="chip" href="carti-cz.html">Cărți</a><a class="chip" href="muzica-cz.html">Muzică</a><a class="chip" href="imagini-cz.html">Imagini</a></div></section><section style="padding:0"><h3>Universul</h3><div><a class="chip" href="personaje.html">Personaje</a><a class="chip" href="despre.html">Despre</a></div></section></div>
-<p style="text-align:center;margin:26px 0 70px;font-size:13px"><a href="lista.html" style="color:#9aa4bf">lista completă</a> <a href="admin.html" style="color:#9aa4bf;opacity:.4;text-decoration:none">·</a></p>
+<div class="grps"><section style="padding:0"><h3>Fiicele Luminii</h3><div><a class="chip" href="carti-fl.html">Cărți</a><a class="chip" href="muzica-fl.html">Muzică</a><a class="chip" href="imagini-fl.html">Imagini</a><a class="chip" href="serial.html">Serial</a></div></section><section style="padding:0"><h3>Cenușa și Zăpada</h3><div><a class="chip" href="carti-cz.html">Cărți</a><a class="chip" href="muzica-cz.html">Muzică</a><a class="chip" href="imagini-cz.html">Imagini</a><a class="chip" href="serial-cz.html">Serial</a></div></section><section style="padding:0"><h3>Universul</h3><div><a class="chip" href="personaje.html">Personaje</a><a class="chip" href="despre.html">Despre</a></div></section></div>
 <button id="snd" aria-label="Muzică">♫</button>
 <script>
 (function(){var T=[],au=new Audio(),muted=false,started=false;au.volume=.6;
 function pick(){if(!T.length)return Promise.reject();au.src=T[Math.floor(Math.random()*T.length)];return au.play()}
 function go(){if(muted||started)return;started=true;pick().catch(function(){started=false})}
-au.onended=function(){started=false;go()};au.onplay=function(){document.getElementById("snd").textContent="♫ ⏸"};au.onpause=function(){document.getElementById("snd").textContent="♫ ▶"};
-["pointerdown","keydown","touchstart"].forEach(function(ev){addEventListener(ev,function(e){if(e.target.closest&&e.target.closest("#snd"))return;go()},{once:false})});
-document.getElementById("snd").onclick=function(){if(au.paused){muted=false;if(!au.src)pick();else au.play()}else{muted=true;au.pause()}};
+au.onended=function(){started=false;go()};au.onplay=function(){document.getElementById("snd").textContent="♫ ⏸";document.getElementById("vb").textContent="⏸"};au.onpause=function(){document.getElementById("snd").textContent="♫ ▶";document.getElementById("vb").textContent="▶"};
+["pointerdown","keydown","touchstart"].forEach(function(ev){addEventListener(ev,function(e){if(e.target.closest&&e.target.closest("#snd,#vb"))return;go()},{once:false})});
+document.getElementById("snd").onclick=document.getElementById("vb").onclick=function(){if(au.paused){muted=false;if(!au.src)pick();else au.play()}else{muted=true;au.pause()}};
 fetch("catalog.json",{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){T=(j.items||[]).filter(function(i){return i.kind==="audio"&&i.url}).map(function(i){return i.url})}).catch(function(){});
 go();})();
 </script></div></body></html>
