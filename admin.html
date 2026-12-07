@@ -86,6 +86,16 @@ ol{margin:6px 0 0 20px;color:var(--mute);font-size:14px}
   </form>
 </section>
 <section>
+  <h2 style="margin-top:0">Adaugă un personaj</h2>
+  <form id="cf">
+    <div class="row"><label>Nume<input id="cName" required></label><label>Tărâm / seria<input id="cRealm" placeholder="ex. Fiicele Luminii"></label></div>
+    <label>Replică memorabilă<textarea id="cQuote" rows="2"></textarea></label>
+    <label>Descriere (opțional)<textarea id="cDesc" rows="3"></textarea></label>
+    <label>Portret (imagine, opțional)<input type="file" id="cPic" accept="image/*"></label>
+    <button class="pri" type="submit">Adaugă personajul</button><div class="st" id="cSt"></div>
+  </form>
+</section>
+<section>
   <h2 style="margin-top:0">3. Ce e pe site</h2>
   <p class="m">Editezi nume și descrieri, schimbi ordinea sau ștergi.</p>
   <div id="list"></div>
@@ -248,6 +258,13 @@ $("uf").onsubmit=function(e){
     }).catch(function(x){fails.push(f.name+" — "+errtxt(x))}).then(function(){setTimeout(next,400)});
   }
   next();
+};
+$("cf").onsubmit=function(e){
+  e.preventDefault();var st=$("cSt"),nm=$("cName").value.trim(),pf=$("cPic").files[0];if(!nm)return;st.textContent="Se salvează…";
+  var base=sorted("pers").reduce(function(m,r){return Math.max(m,r.ord||0)},0),pic=null;
+  (pf?(pic="u/"+Date.now().toString(36)+"-"+slug(pf.name),putFile(pic,pf)):Promise.resolve()).then(function(){
+    return mutate(function(c){c.items.push({id:"c"+Date.now().toString(36),kind:"char",cat:"pers",title:nm,realm:$("cRealm").value.trim(),quote:$("cQuote").value.trim(),desc:$("cDesc").value.trim(),pic:pic||undefined,ord:base+10})},"Personaj: "+nm)
+  }).then(function(){st.textContent="Adăugat. Apare pe pagina Personaje în cam un minut.";$("cf").reset();render()}).catch(function(x){st.textContent="Eroare: "+errtxt(x)});
 };
 $("lf").onsubmit=function(e){
   e.preventDefault();var u=$("lUrl").value.trim(),st=$("lSt");
