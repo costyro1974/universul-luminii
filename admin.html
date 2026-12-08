@@ -81,6 +81,7 @@ ol{margin:6px 0 0 20px;color:var(--mute);font-size:14px}
       <label>Titlu<input id="lTitle" required></label>
       <label>Unde apare<select id="lCat"></select></label>
     </div>
+    <label>Atașează sub un volum (doar pentru cărți, opțional)<select id="lVol"><option value="">— nu, e element separat —</option></select></label>
     <label>Descriere / explicația episodului<textarea id="lDesc" rows="3"></textarea></label>
     <button class="pri" type="submit">Adaugă link</button><div class="st" id="lSt"></div>
   </form>
@@ -185,7 +186,7 @@ $("go").onclick=function(){
     if(r.permissions&&r.permissions.push===false)throw new Error("Token-ul nu are voie să scrie în depozit (Contents: Read and write).");
     return loadCatalog()}).then(function(){
     try{if($("rem").checked){localStorage.setItem("ul_tok",S.token);localStorage.setItem("ul_repo",S.repo)}else localStorage.removeItem("ul_tok")}catch(e){}
-    $("stLogin").textContent="Conectat la "+S.repo+" ("+S.cat.items.length+" elemente în catalog).";$("app").classList.remove("hide");render();updateList().catch(function(){});
+    $("stLogin").textContent="Conectat la "+S.repo+" ("+S.cat.items.length+" elemente în catalog).";$("app").classList.remove("hide");render();fillVol();updateList().catch(function(){});
   }).catch(function(e){$("stLogin").textContent="Nu a mers: "+errtxt(e)}).then(function(){$("go").disabled=false});
 };
 
@@ -201,6 +202,9 @@ function render(){
       d.append(ed,up,dn,del);L.append(d)})});
   if(!S.cat.items.length)L.append(el("p","m","Catalogul e gol."));
 }
+function fillVol(){var sel=$("lVol"),c=$("lCat").value,v=sel.value;sel.replaceChildren();var o=el("option","","— nu, e element separat —");o.value="";sel.append(o);
+  if(c!=="fl"&&c!=="cz")return;S.cat.items.filter(function(r){return r.cat===c&&r.kind==="pdf"}).sort(function(a,b){return(a.ord||0)-(b.ord||0)}).forEach(function(r){var p=el("option","",r.title);p.value=r.id;sel.append(p)})}
+$("lCat").onchange=fillVol;
 function busy(m){$("stLogin").textContent=m}
 function move(r,l,dir){var i=l.indexOf(r),j=i+dir;if(j<0||j>=l.length)return;var a=r.id,b=l[j].id;
   mutate(function(c){var x=c.items.find(function(k){return k.id===a}),y=c.items.find(function(k){return k.id===b});if(!x||!y)return;
@@ -253,7 +257,7 @@ $("uf").onsubmit=function(e){
     st.textContent="Se încarcă "+i+" din "+files.length+": "+f.name+" …";
     if(f.size>95*1048576){fails.push(f.name+" — peste 95 MB (limita GitHub)");return next()}
     putFile(path,f).then(function(){
-      var row={id:"u"+stamp+i,kind:kind,cat:cat,title:one||f.name.replace(/\.[^.]+$/,""),desc:desc,url:path,ord:base+10*i};
+      var row={id:"u"+stamp+i,kind:kind,cat:cat,title:one||f.name.replace(/\.[^.]+$/,""),desc:desc,url:path,ord:base+10*i,ts:Date.now()};
       if(kind==="image"&&folder&&cat!=="pers")row.folder=folder;rows.push(row);
     }).catch(function(x){fails.push(f.name+" — "+errtxt(x))}).then(function(){setTimeout(next,400)});
   }
@@ -263,7 +267,7 @@ $("cf").onsubmit=function(e){
   e.preventDefault();var st=$("cSt"),nm=$("cName").value.trim(),pf=$("cPic").files[0];if(!nm)return;st.textContent="Se salvează…";
   var base=sorted("pers").reduce(function(m,r){return Math.max(m,r.ord||0)},0),pic=null;
   (pf?(pic="u/"+Date.now().toString(36)+"-"+slug(pf.name),putFile(pic,pf)):Promise.resolve()).then(function(){
-    return mutate(function(c){c.items.push({id:"c"+Date.now().toString(36),kind:"char",cat:"pers",title:nm,realm:$("cRealm").value.trim(),quote:$("cQuote").value.trim(),desc:$("cDesc").value.trim(),pic:pic||undefined,ord:base+10})},"Personaj: "+nm)
+    return mutate(function(c){c.items.push({id:"c"+Date.now().toString(36),kind:"char",cat:"pers",title:nm,realm:$("cRealm").value.trim(),ts:Date.now(),quote:$("cQuote").value.trim(),desc:$("cDesc").value.trim(),pic:pic||undefined,ord:base+10})},"Personaj: "+nm)
   }).then(function(){st.textContent="Adăugat. Apare pe pagina Personaje în cam un minut.";$("cf").reset();render()}).catch(function(x){st.textContent="Eroare: "+errtxt(x)});
 };
 $("lf").onsubmit=function(e){
@@ -272,7 +276,8 @@ $("lf").onsubmit=function(e){
   var cat=$("lCat").value,y=ytId(u),kind=y?"video":/\.(mp3|m4a|ogg|wav)(\?|$)/i.test(u)?"audio":/\.pdf(\?|$)/i.test(u)?"pdf":/\.(png|jpe?g|webp)(\?|$)/i.test(u)?"image":/\.(mp4|webm)(\?|$)/i.test(u)?"video":"link";
   var base=sorted(cat).reduce(function(m,r){return Math.max(m,r.ord||0)},0);
   st.textContent="Se salvează…";
-  mutate(function(c){c.items.push({id:"l"+Date.now().toString(36),kind:kind,cat:cat,title:$("lTitle").value.trim(),desc:$("lDesc").value.trim(),url:u,ord:base+10})},"Link: "+$("lTitle").value.trim()).then(function(){st.textContent="Adăugat.";$("lf").reset();render()}).catch(function(x){st.textContent="Eroare: "+errtxt(x)});
+  var vol=$("lVol").value,lt=$("lTitle").value.trim();
+  mutate(function(c){if(vol){var k=c.items.find(function(z){return z.id===vol});if(k){k.link=u;k.linkTitle=lt;return}}c.items.push({id:"l"+Date.now().toString(36),kind:kind,cat:cat,title:lt,desc:$("lDesc").value.trim(),url:u,ord:base+10,ts:Date.now()})},"Link: "+lt).then(function(){st.textContent="Adăugat.";$("lf").reset();render()}).catch(function(x){st.textContent="Eroare: "+errtxt(x)});
 };
 })();
 </script>

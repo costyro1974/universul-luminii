@@ -136,9 +136,15 @@ footer b{font:italic 500 24px var(--serif);color:var(--gold2);display:block;marg
 #snd{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:14px;z-index:30;border-radius:99px;background:#0d1220dd}
 @media(prefers-reduced-motion:reduce){.vortex,.map .tw{animation:none}}#vb{position:absolute;left:50.5%;top:37.6%;transform:translate(-50%,-50%);width:clamp(48px,8vw,92px);aspect-ratio:1;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:5;border:2px solid var(--gold2);background:radial-gradient(#07090fcc 40%,#07090f55);color:var(--gold2);font-size:clamp(20px,3.4vw,36px)}
 #vb:hover{background:radial-gradient(#1a1405cc 40%,#e3b86655)}
+.news{position:absolute;left:2%;bottom:3%;width:min(400px,46%);max-height:34%;overflow:auto;background:#07090fe0;border:1px solid #e3b86677;border-radius:12px;padding:10px 12px;backdrop-filter:blur(6px);z-index:6}
+.news h2{font:600 18px var(--serif);color:var(--gold2);margin:0 0 4px}.news h2 small{font:500 11px var(--sans);color:var(--mute);letter-spacing:.1em;margin-left:6px}
+.news a.ni{display:flex;gap:8px;align-items:baseline;padding:4px 0;text-decoration:none;font-size:14px;border-top:1px solid #2a3350}.news a.ni:first-of-type{border-top:0}
+.news a.ni b{font-weight:600;color:var(--ink);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.news a.ni span{color:var(--mute);font-size:12px;white-space:nowrap}.news a.ni:hover b{color:var(--gold2)}
+@media(max-width:700px){.news{position:static;width:auto;max-height:none;margin:10px 0 0}}
 </style></head><body><div class="wrap"><div style="height:14px"></div>
 <div class="map"><picture><source media="(max-width:700px)" srcset="f/harta_m.jpg"><img src="f/harta.jpg" alt="Harta Universului Luminii" width="1536" height="1024"></picture>
 <div class="vortex"></div>
+<div class="news" id="news" hidden></div>
 <button id="vb" aria-label="Pornește sau oprește muzica" title="Muzică">▶</button>
 <i class="tw" style="left:50%;top:7%;--s:1"></i><i class="tw" style="left:56.3%;top:8.2%;--s:.75;--c:#bcd0ff;animation-delay:1.3s"></i>
 <a class="hot" href="carti-fl.html" style="left:26.7%;top:32%" aria-label="Fiicele Luminii"><span>Fiicele Luminii</span></a>
@@ -155,4 +161,11 @@ au.onended=function(){started=false;go()};au.onplay=function(){document.getEleme
 document.getElementById("snd").onclick=document.getElementById("vb").onclick=function(){if(au.paused){muted=false;if(!au.src)pick();else au.play()}else{muted=true;au.pause()}};
 fetch("catalog.json",{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){T=(j.items||[]).filter(function(i){return i.kind==="audio"&&i.url}).map(function(i){return i.url})}).catch(function(){});
 go();})();
+
+(function(){var P={fl:"carti-fl.html",cz:"carti-cz.html",mfl:"muzica-fl.html",mcz:"muzica-cz.html",gfl:"imagini-fl.html",gcz:"imagini-cz.html",serial:"serial.html",serialcz:"serial-cz.html",pers:"personaje.html"},
+I={pdf:"📖",audio:"♫",video:"▶",image:"🖼",link:"🔗",char:"✦"};
+function ago(ms){var m=Math.max(1,Math.round(ms/60000));return m<60?"acum "+m+" min":"acum "+Math.round(m/60)+" h"}
+fetch("catalog.json",{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){var now=Date.now(),l=(j.items||[]).filter(function(i){return i.ts&&now-i.ts<864e5&&now-i.ts>-6e4&&P[i.cat]}).sort(function(a,b){return b.ts-a.ts});
+ if(!l.length)return;var n=document.getElementById("news"),h=document.createElement("h2");h.textContent="Noutăți";var s=document.createElement("small");s.textContent="ultimele 24 h";h.append(s);n.append(h);
+ l.slice(0,12).forEach(function(i){var a=document.createElement("a");a.className="ni";a.href=P[i.cat];var b=document.createElement("b");b.textContent=(I[i.kind]||"✦")+" "+(i.title||"");var t=document.createElement("span");t.textContent=ago(now-i.ts);a.append(b,t);n.append(a)});n.hidden=false}).catch(function(){})})();
 </script></div></body></html>

@@ -135,6 +135,7 @@ input[type=range]{flex:1;accent-color:var(--gold)}
 .tagk{font-size:12px;color:var(--gold);letter-spacing:.12em;text-transform:uppercase}
 footer{margin:70px 0 30px;text-align:center;color:var(--mute);border-top:1px solid var(--line);padding-top:26px}
 footer b{font:italic 500 24px var(--serif);color:var(--gold2);display:block;margin-bottom:6px}
+.xl{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;color:var(--gold);text-decoration:none;border-bottom:1px dotted #e3b86688;margin:-2px 0 4px}.xl:hover{color:var(--gold2)}
 </style>
 </head>
 <body>
@@ -372,6 +373,7 @@ function editor(r){
   var t=fld("Titlu / nume",r.title),d=fld("Descriere",r.desc,true),x={},pf=null;
   if(r.kind==="image"&&r.cat!=="pers")x.folder=fld("Folder (gol = fără folder)",r.folder);
   if(r.cat==="pers"){x.realm=fld("Tărâm",r.realm);x.quote=fld("Replică memorabilă",r.quote,true);if(AS){var l=el("label","","Portret (imagine)");pf=document.createElement("input");pf.type="file";pf.accept="image/*";l.append(pf);f.append(l)}}
+  if(r.kind==="pdf")x.link=fld("Link extern (apare sub volum, opțional)",r.link);
   if(r.url&&/^https?:/.test(r.url))x.url=fld("Adresa (URL)",r.url);
   var sv=el("button","pri","Salvează");sv.type="submit";f.append(sv);
   f.onsubmit=function(e){e.preventDefault();sv.disabled=true;
@@ -402,6 +404,9 @@ function thumbOf(r){var u=urlOf(r),y=ytId(u),t=el("div","vthumb");
   if(r.poster)bg(t,r.poster);else if(y)bg(t,"https://i.ytimg.com/vi/"+y+"/hqdefault.jpg");
   else if(r.kind==="video"){var v=document.createElement("video");v.src=u+"#t=1";v.preload="metadata";v.muted=true;v.style.cssText="width:100%;height:100%;object-fit:cover";t.append(v)}
   t.style.cursor="pointer";t.onclick=function(){openVid(r)};return t}
+function xl(r){var u=r.link||((r.kind==="video"||r.kind==="link")&&/^https?:\/\//.test(r.url||"")?r.url:"");if(!u||!/^https:\/\//.test(u))return null;
+  var t=r.linkTitle;if(!t){try{var o=new URL(u);t=o.hostname.replace(/^www\./,"")+(o.pathname.length>1||o.search?(o.pathname+o.search).slice(0,28)+"…":"")}catch(e){t=u}}
+  var a=el("a","xl","🔗 "+t);a.href=u;a.target="_blank";a.rel="noopener";a.onclick=function(e){e.stopPropagation()};return a}
 function card(r,list,imgs){
   var c=el("div","card"),bd=el("div","body"),u=urlOf(r),bt=el("div","btns");
   if(r.cat==="pers"){
@@ -423,12 +428,12 @@ function card(r,list,imgs){
   }else if(r.kind==="audio"){
     c.append(el("div","icon","♫"));var y=el("button","pri","Ascultă");y.onclick=function(){var i=tl.findIndex(function(t){return t.u===u});playIdx(i);location.hash="#muzica"};bt.append(y);
   }else{c.append(el("div","icon","🔗"));var o=el("a","btn pri","Deschide");o.href=u;o.target="_blank";o.rel="noopener";bt.append(o)}
-  bd.append(el("h3","",r.title));if(r.desc)bd.append(el("p","",r.desc));
+  bd.append(el("h3","",r.title));var xa=xl(r);if(xa)bd.append(xa);if(r.desc)bd.append(el("p","",r.desc));
   bd.append(bt);var cc=ctl(r,list);if(cc)bd.append(cc);c.append(bd);return c;
 }
 function epRow(r,list){
   var w=el("div","ep"),x=el("div","txt");
-  x.append(el("h3","",r.title),r.desc?el("p","",r.desc):el("p","ph",admin?"Încă nu e o descriere. Apasă ✎ Editează și scrie despre ce e episodul.":""));
+  x.append(el("h3","",r.title));var xa=xl(r);if(xa)x.append(xa);x.append(r.desc?el("p","",r.desc):el("p","ph",admin?"Încă nu e o descriere. Apasă ✎ Editează și scrie despre ce e episodul.":""));
   var cc=ctl(r,list);if(cc)x.append(cc);w.append(thumbOf(r),x);return w;
 }
 function fill(id,cat,fn){var g=$(id);g.replaceChildren();var l=inCat(cat);l.forEach(function(r){g.appendChild(fn?fn(r,l):card(r,l))})}
