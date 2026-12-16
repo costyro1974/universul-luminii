@@ -134,4 +134,42 @@ footer b{font:italic 500 24px var(--serif);color:var(--gold2);display:block;marg
 <section id="aurelia-stardust" style="padding-top:34px"><h2 style="text-align:center">Aurelia și Steaua Căzută</h2><p class="lead" style="margin:6px auto 22px;text-align:center">O teorie despre legătura dintre Fiicele Stelei și Stardust</p>
 <div class="txt th"><p class="">Puțini își mai amintesc de Epoca Stelelor.</p><p class="">Imperiile s-au prăbușit. Templele au devenit ruine. Numele Arianei, al lui Shirin și al Celor Cinci au fost uitate de lumea oamenilor.</p><p class="sh">Doar o poveste a supraviețuit.</p><p class="sh">Povestea Stelei Dimineții.</p><p class="">În cronicile vechi ale Fiicelor Stelei, Aurelia nu era o simplă ființă cerească. Ea devenise însăși întruchiparea Stelei Dimineții, lumina care veghea asupra lumii după Înfrângerea Întunericului.</p><p class="">Dar stelele nu sunt menite să stea aproape de oameni pentru totdeauna.</p><p class="sh">Secolele au trecut.</p><p class="sh">Lumea s-a schimbat.</p><p class="sh">Regatele s-au născut și au murit.</p><p class="">Iar într-o noapte, ceva s-a întâmplat.</p><p class="sh">Steaua Dimineții a căzut.</p><p class="sh">Nu din voia ei.</p><p class="sh">Nu pentru a împlini o profeție.</p><p class="sh">Pur și simplu a căzut din cer.</p><p class="">Când s-a ridicat din praful lumii, nu mai era cunoscută sub numele de Aurelia.</p><p class="">Oamenii aveau să-i spună altfel.</p><p class="sh">Yvaine.</p><p class="">Poate că amintirile ei se stinseseră în timpul nesfârșit petrecut printre stele.</p><p class="">Poate că își mai amintea doar fragmente: un deșert luminat de lună, o prințesă cu ochi de foc, o fată care privea apusul de pe zidurile unui templu și un cântec pierdut despre lumină și speranță.</p><p class="">Dar undeva, în adâncul sufletului ei, mai exista ecoul unei alte vieți.</p><p class="sh">Viața Aureliei.</p><p class="">Astfel, povestea care începe în Fiicele Stelei nu se sfârșește odată cu apariția Stelei Albe.</p><p class="">Ea continuă sute de ani mai târziu.</p><p class="sh">Într-un alt regat.</p><p class="sh">Sub un alt nume.</p><p class="">În povestea pe care oamenii au ajuns să o cunoască drept...</p><p class="sh">Stardust.</p></div></section>
 
-<footer><a href="index.html" style="color:var(--gold)">← Înapoi la Universul Luminii</a><br>Universul Luminii <a href="lista.html" style="opacity:.5;font-size:12px">lista completă</a> <a href="admin.html" style="opacity:.3;font-size:12px;text-decoration:none">·</a></footer></div></body></html>
+<footer><a href="index.html" style="color:var(--gold)">← Înapoi la Universul Luminii</a><br>Universul Luminii <a href="lista.html" style="opacity:.5;font-size:12px">lista completă</a> <a href="admin.html" style="opacity:.3;font-size:12px;text-decoration:none">·</a></footer></div><!--LOCK-->
+<style>
+#lkBtn{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));z-index:2147483647;width:52px;height:52px;border-radius:50%;border:1px solid #e3b86688;background:#07090fe6;color:#f2d28a;font-size:24px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 18px #000a;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#lkBtn.on{width:64px;height:64px;font-size:30px;background:#e3b866;color:#07090f;border-color:#f2d28a}
+#lkOv{position:fixed;inset:0;z-index:2147483646;background:#0000;touch-action:none;display:none}
+#lkOv.on{display:block}
+#lkMsg{position:fixed;left:50%;transform:translateX(-50%);bottom:max(84px,calc(env(safe-area-inset-bottom,0px) + 84px));z-index:2147483647;max-width:92vw;padding:8px 14px;border-radius:999px;background:#07090fe6;border:1px solid #e3b86677;color:#f2d28a;font:500 13px/1.3 system-ui,sans-serif;text-align:center;display:none;pointer-events:none}
+#lkMsg.on{display:block}
+#lkBtn .ring{position:absolute;inset:-4px;border-radius:50%;border:3px solid #fff;opacity:0;clip-path:inset(0 100% 0 0);pointer-events:none}
+</style>
+<div id="lkOv"></div>
+<div id="lkMsg">🔒 Blocat · muzica continuă · ține apăsat lacătul 1 secundă pentru deblocare</div>
+<button id="lkBtn" type="button" aria-label="Blochează ecranul (muzica continuă)" title="Blochează / deblochează butoanele"><span id="lkIc">🔓</span></button>
+<script>
+(function(){
+var b=document.getElementById("lkBtn"),ov=document.getElementById("lkOv"),msg=document.getElementById("lkMsg"),ic=document.getElementById("lkIc");
+var locked=false,t=null,held=false,msgT=null;
+function set(v){locked=v;ov.classList.toggle("on",v);b.classList.toggle("on",v);ic.textContent=v?"🔒":"🔓";
+ b.setAttribute("aria-label",v?"Deblochează (ține apăsat)":"Blochează ecranul (muzica continuă)");
+ msg.classList.toggle("on",v);clearTimeout(msgT);if(v)msgT=setTimeout(function(){msg.classList.remove("on")},6000);
+ if(v&&document.activeElement&&document.activeElement!==b){try{document.activeElement.blur()}catch(e){}}}
+function stop(e){if(locked){e.preventDefault();e.stopPropagation()}}
+["click","dblclick","contextmenu","touchstart","touchmove","touchend","pointerdown","pointerup","mousedown","wheel"].forEach(function(n){
+ ov.addEventListener(n,function(e){if(n==="touchstart"||n==="pointerdown"||n==="mousedown"||n==="click"){msg.classList.add("on");clearTimeout(msgT);msgT=setTimeout(function(){msg.classList.remove("on")},3000)}e.preventDefault();e.stopPropagation()},{passive:false})});
+document.addEventListener("keydown",function(e){if(locked&&e.target!==b){e.preventDefault();e.stopPropagation()}},true);
+document.addEventListener("touchmove",function(e){if(locked)e.preventDefault()},{passive:false,capture:true});
+function down(e){if(e.type==="mousedown"&&e.button!==0)return;e.preventDefault();held=false;
+ if(!locked){set(true);held=true;return}
+ clearTimeout(t);t=setTimeout(function(){held=true;set(false)},1000)}
+function up(e){e.preventDefault();clearTimeout(t)}
+b.addEventListener("touchstart",down,{passive:false});b.addEventListener("touchend",up);b.addEventListener("touchcancel",up);
+b.addEventListener("mousedown",down);b.addEventListener("mouseup",up);b.addEventListener("mouseleave",up);
+b.addEventListener("click",function(e){e.preventDefault();e.stopPropagation()});
+b.addEventListener("contextmenu",function(e){e.preventDefault()});
+b.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();set(!locked)}});
+})();
+</script>
+<!--/LOCK-->
+</body></html>
