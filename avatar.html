@@ -1511,6 +1511,18 @@ const hemiL=new THREE.HemisphereLight(0xffffff,0x554466,1.1);scene.add(hemiL);
 const key0=0;const key=new THREE.DirectionalLight(0xfff0e0,2.2);key.position.set(1.5,2.5,2.5);scene.add(key);
 const rim=new THREE.DirectionalLight(0x8899ff,1.0);rim.position.set(-2,1.5,-2);scene.add(rim);
 const ctl=new OrbitControls(cam,renderer.domElement);ctl.enableDamping=true;ctl.enablePan=false;ctl.minDistance=.3;ctl.maxDistance=6;
+ctl.enableZoom=false; /* zoom propriu: rămâne și după reîncadrare */
+const ZOOM={k:1,sl:null};let ZB=null;
+function zoomBox(){if(!ZOOM.sl||ZOOM.k<=1)return null;const r=slotRoot(ZOOM.sl);if(!r)return null;
+  r.updateMatrixWorld(true);const bb=new THREE.Box3(),tb=new THREE.Box3();
+  r.traverse(o=>{if(o.isMesh&&o.geometry){if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();tb.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);bb.union(tb)}});
+  return bb.isEmpty()?null:bb}
+function applyZoom(){if(!ZB)return;let{cx,cy,dd,z}=ZB;const k=ZOOM.k;
+  if(k>1){const t=Math.min(1,(1-1/k)*1.7),b=ZB.box;
+    if(b){const H=b.max.y-b.min.y;cx+=((b.min.x+b.max.x)/2-cx)*t;cy+=(b.max.y-H*.13-cy)*t}
+    else cy+=H0()*.3*t}
+  dd/=k;ctl.target.set(cx,cy,z);cam.position.set(cx,cy+dd*.02,z+dd);ctl.update()}
+const H0=()=>ZB?ZB.H:1.6;
 function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
 addEventListener("resize",resize);resize();
 /* ---------- model ---------- */
@@ -1567,7 +1579,7 @@ function frame(){
   if(SLOTS.length>1&&(v==="body"||v==="video")&&!bb.isEmpty()){cx=(bb.min.x+bb.max.x)/2;dd=Math.max(d,(bb.max.x-bb.min.x+(window.__pub&&window.__pub.mob?.1:.5))/(f*cam.aspect))}
   const pOpen=!document.body.classList.contains("nop")&&innerWidth>700,pw=pOpen?320:0;
   if(SLOTS.length>1&&pw){dd=Math.max(dd,(bb.isEmpty()?1:(bb.max.x-bb.min.x+.5))/(f*(innerWidth-pw)/innerHeight));cam.setViewOffset(innerWidth,innerHeight,-pw/2,0,innerWidth,innerHeight)}else cam.clearViewOffset();
-  ctl.target.set(cx,cy,hp.z);cam.position.set(cx,cy+dd*.02,hp.z+dd);ctl.update();
+  ZB={cx,cy,dd,z:hp.z,H,box:zoomBox()};applyZoom();
 }
 $("view").addEventListener("change",frame);
 $("zoom").addEventListener("input",frame);
@@ -1624,7 +1636,7 @@ const isAudio=f=>/^audio\//.test(f.type)||/\.(mp3|wav|ogg|m4a|aac|flac|opus|webm
 function loadTrack(i,auto){
   if(i<0||i>=PL.list.length)return;PL.i=i;const f=PL.list[i];
   try{ensureAC()}catch(e){}if(player.src)URL.revokeObjectURL(player.src);
-  if(mediaSrc){try{mediaSrc.disconnect()}catch(e){}}mediaSrc=null;
+  if(mediaSrc&&!mediaSrc.mediaElement){try{mediaSrc.disconnect()}catch(e){}mediaSrc=null}
   player.src=f.url||URL.createObjectURL(f);player.load();
   player.play().then(()=>msg("▶ "+f.name)).catch(e=>msg("Apasă ▶ pe player ("+e.message+")"));
   $("plist").value=String(i);
@@ -1802,14 +1814,14 @@ const MASC={obosită:"obosit",supărată:"supărat",încântată:"încântat",fe
 function mascFix(t){return t.replace(/\b(sunt|eram|voi fi|aș fi|am fost|mă simt|m-am simțit|mă fac|devin|rămân|am rămas|mă port|să mă simt|să fiu|fiind)(\s+(?:foarte|tare|atât de|așa de|puțin|prea|destul de|mai|cam|chiar|extrem de))?\s+([a-zăâîșț]+)(?![a-zăâîșț])/gi,(m,a,adv,w)=>{const k=w.toLowerCase();return MASC[k]?a+(adv||"")+" "+MASC[k]:m})}
 const AUTOT={last:0,vol:null};
 const anyDancing=()=>SLOTS.some(s=>!s.away&&isDancing(s));
-function autoTalkOK(){if(!(musicOn||anyDancing()))return true;return Date.now()-AUTOT.last>300000}
-function duckLvl(){try{const v=localStorage.getItem("av3d:duck");return v==null?.35:Math.max(0,Math.min(1,+v/100))}catch(e){return .35}}
+function autoTalkOK(){if(musicOn||!anyDancing())return true;return Date.now()-AUTOT.last>300000}
+function duckLvl(){try{const v=localStorage.getItem("av3d:duck90");return v==null?.9:Math.max(0,Math.min(1,+v/100))}catch(e){return .9}}
 function duckMusic(on){try{if(on){if(AUTOT.vol==null){AUTOT.vol=player.volume;player.volume=Math.max(.02,AUTOT.vol*duckLvl())}}else if(AUTOT.vol!=null){player.volume=AUTOT.vol;AUTOT.vol=null}}catch(e){}}
 function sayInteract(text,pitch,force,nob){
 if(CUR&&CUR.away)return;
   text=nameClean(text);if(CUR&&MALEP(CUR.cfg.persona))text=mascFix(text);const multi=SLOTS.length>1,me=CUR;
   const b=$("bubble");if(!nob){b.textContent=(multi?me.cfg.name+": ":"")+text;b.style.display="block";clearTimeout(bubbleT);bubbleT=setTimeout(()=>b.style.display="none",Math.max(2500,text.length*90))}
-  if(!$("ivoice").checked||reading||(musicOn&&!force)||!window.speechSynthesis)return;
+  if(!$("ivoice").checked||reading||!window.speechSynthesis)return;
   if(!multi)speechSynthesis.cancel();else if(speechSynthesis.pending&&!force)return;
   const u=new SpeechSynthesisUtterance(text),v=curVoice();if(v){u.voice=v;u.lang=v.lang}
   u.rate=(+$("rate").value||1)*(.95+Math.random()*.15);u.pitch=(pitch||1)*(multi?pitchFor(me):1);if(multi)u.rate*=spdFor(me);
@@ -1859,6 +1871,30 @@ renderer.domElement.addEventListener("pointerup",e=>{
   let best=null;for(const sl of SLOTS){const r=slotRoot(sl);if(!r)continue;const h=rc.intersectObject(r,true).filter(x=>x.object.isMesh)[0];if(h&&(!best||h.distance<best.h.distance))best={sl,h}}
   if(!best)return;if(best.sl!==SEL)selectSlot(best.sl);poke(zoneOf(best.h.point));
 });
+/* ---- zoom pe personaj: două degete, rotița mouse-ului sau butoanele + / − ---- */
+(()=>{const cv=renderer.domElement,PT=new Map();let pin=null,q=false;
+  const near=x=>{let best=null,bd=1e9;for(const sl of SLOTS){const r=slotRoot(sl);if(!r||sl.away||!r.visible)continue;
+    const v=r.getWorldPosition(new THREE.Vector3());v.y+=1;v.project(cam);const d=Math.abs((v.x+1)/2*innerWidth-x);if(d<bd){bd=d;best=sl}}return best};
+  const set=(k,sl)=>{const was=ZOOM.k,old=ZOOM.sl;ZOOM.k=Math.max(1,Math.min(5,k));if(sl)ZOOM.sl=sl;
+    if(ZOOM.k<=1.02){ZOOM.k=1;ZOOM.sl=null}
+    if(!ZB||old!==ZOOM.sl||(was<=1)!==(ZOOM.k<=1)){frame();return}
+    if(!q){q=true;requestAnimationFrame(()=>{q=false;applyZoom()})}};
+  cv.addEventListener("wheel",e=>{e.preventDefault();set(ZOOM.k*Math.exp(-e.deltaY*.0015),ZOOM.k<=1?near(e.clientX):null)},{passive:false});
+  const two=()=>{const[a,b]=[...PT.values()];return{d:Math.hypot(a.x-b.x,a.y-b.y)||1,x:(a.x+b.x)/2}};
+  cv.addEventListener("pointerdown",e=>{if(e.pointerType!=="touch")return;if(e.isPrimary)PT.clear();PT.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(PT.size===2){const t=two();pin={d:t.d,k:ZOOM.k,sl:near(t.x)};pd=null;mdrag=null}},true);
+  cv.addEventListener("pointermove",e=>{const p=PT.get(e.pointerId);if(!p)return;p.x=e.clientX;p.y=e.clientY;
+    if(pin&&PT.size===2)set(pin.k*two().d/pin.d,pin.sl)});
+  const up=e=>{PT.delete(e.pointerId);if(PT.size<2)pin=null};
+  addEventListener("pointerup",up);addEventListener("pointercancel",up);
+  const box=document.createElement("div");box.id="zbtns";box.style.cssText="position:fixed;right:8px;top:45%;z-index:8;display:flex;flex-direction:column;gap:8px";
+  [["zin","+","Apropie"],["zout","−","Depărtează"]].forEach(([id,t,n])=>{const b=document.createElement("button");b.id=id;b.textContent=t;b.title=n;b.setAttribute("aria-label",n);
+    b.style.cssText="width:42px;height:42px;padding:0;font-size:22px;border-radius:50%;opacity:.8";box.appendChild(b)});
+  document.body.appendChild(box);
+  const cur=()=>ZOOM.sl||(typeof SEL!=="undefined"&&SEL&&slotRoot(SEL)?SEL:near(innerWidth/2));
+  box.children[0].onclick=()=>set(ZOOM.k*1.35,cur());box.children[1].onclick=()=>set(ZOOM.k/1.35,null);
+  window.__zoom=()=>({k:ZOOM.k,z:cam.position.z,y:ctl.target.y,x:ctl.target.x});
+})();
 const objBox=$("objs");
 Object.keys(OBJ).forEach(k=>{const b=document.createElement("button");b.textContent=k;b.title=OBJ[k].n;
   b.onclick=()=>{
@@ -1878,6 +1914,7 @@ const IDLE={
  sleep:["Zzz... zzz...","Zzz... încă puțin...","Zzz..."],
  back:["Ah, ai revenit! Mă bucur!","Ce bine că ești aici!","Mi-a fost dor de tine!","Ai întârziat, știi?","Hei! Credeam că m-ai uitat!"]
 };
+const SKIRT=()=>{const p=CUR&&CUR.cfg&&CUR.cfg.persona;return !(p==="darian"||p==="dastan"||p==="nou_m")};
 const A={idle:0,next:25+Math.random()*20,mode:"stand",sitT:0,sit:0,wave:0,waveT:0,look:0,lookT:0,stretch:0,stretchT:0,sleep:0,said:0};
 function userActive(){
   if(A.hold)return;
@@ -1892,8 +1929,8 @@ function idleStep(dt,t){
   else A.idle+=dt;
   // decizii
   if(!busy&&$("idlebeh").checked){
-    if(A.mode==="stand"&&A.idle>110){A.mode="sit";A.sitT=0;sayInteract(pick(IDLE.sit),1);express("relaxed",3)}
-    else if(A.mode==="sit"&&A.idle>230){A.mode="sleep";sayInteract(pick(IDLE.sleep),.9)}
+    if(!SKIRT()&&A.mode==="stand"&&A.idle>110){A.mode="sit";A.sitT=0;sayInteract(pick(IDLE.sit),1);express("relaxed",3)}
+    else if((A.mode==="sit"||(SKIRT()&&A.mode==="stand"&&!vidOn))&&A.idle>230){A.mode="sleep";sayInteract(pick(IDLE.sleep),.9)}
     else if(A.mode==="sleep"&&A.idle%25<dt){sayInteract(pick(IDLE.sleep),.85)}
     else if(A.idle>A.next&&(A.mode==="stand"||A.mode==="sit")&&A.wave<.05&&A.look<.05&&A.stretch<.05){
       A.next=A.idle+22+Math.random()*25;
@@ -1906,6 +1943,7 @@ function idleStep(dt,t){
   }
   A.waveT-=dt;A.lookT-=dt;A.stretchT-=dt;
   A.wave=smooth(A.wave,A.waveT>0?1:0,dt,4);A.look=smooth(A.look,A.lookT>0?1:0,dt,3);A.stretch=smooth(A.stretch,A.stretchT>0?1:0,dt,3);
+  if(SKIRT()&&A.mode==="sit")A.mode="stand";
   A.sit=smooth(A.sit,(A.mode==="sit"||A.mode==="sleep")?1:0,dt,1.6);
   A.sleep=smooth(A.sleep,A.mode==="sleep"?1:0,dt,1.2);
 }
@@ -1976,7 +2014,7 @@ const VR={
 };
 
 Object.assign(VR,{
- start:VR.start.concat(["Bun, m-am așezat. Dă-i drumul, sunt numai ochi și urechi!","Mă pregătesc sufletește. Sper că nu e prea înfricoșător!","Hai să vedem de ce se vorbește atât despre filmul ăsta.","Pornim! Eu zic să nu clipim deloc."]),
+ start:VR.start.concat(["Bun, sunt gata. Dă-i drumul, sunt numai ochi și urechi!","Mă pregătesc sufletește. Sper că nu e prea înfricoșător!","Hai să vedem de ce se vorbește atât despre filmul ăsta.","Pornim! Eu zic să nu clipim deloc."]),
  end:VR.end.concat(["Și gata! Ei bine, ce final! Voi ce ziceți?","S-a terminat prea repede, am rămas cu gura căscată.","Uau, ce călătorie! Aplauze pentru cei care l-au făcut!","Am ținut pumnii strânși tot timpul, uite, mă dor degetele."]),
  scare:VR.scare.concat(["Aoleu, mi s-a oprit inima!","Nu, nu, nu, nu! Nu deschide ușa aia!","Am țipat și eu odată cu ea, vă jur.","Ssst... ce-a fost zgomotul ăla?!","M-am speriat atât de tare, încât am sărit în sus!","Mamă, mamă, mamă! Vreau să mă ascund!","Hopa! Asta nu o văzusem venind.","Dacă mai face așa o dată, ies din cameră!"]),
  laugh:VR.laugh.concat(["Nu pot, nu mai pot, mă doare fața de atâta râs!","Ahaha, replica asta o țin minte toată viața!","Ce comic e! Dă-i înapoi încă o dată!","Mă prăpădesc de râs, serios!","Hihi, uite ce față a făcut!","Ha! Exact asta voiam să zic și eu.","Râd cu lacrimi, nu glumesc!","Să mă ierte producătorii, dar asta e genială!"]),
@@ -2223,7 +2261,7 @@ function runCommand(raw){
   if(has(/\b(opreste|stop|pauza)\b.*\b(citi\w*|pdf)\b/)){$("pdfstop").click();acts.push("mă opresc din citit");did=true}
   if(has(/^(taci|tacere|liniste|stop|opreste-te|opreste)$/)){stopSpeech();stopReading();acts.push("tac");did=true}
   // --- poziție
-  if(has(/\b(asaza|sezi|stai jos|stai pe)\b/)){A.mode="sit";A.hold=true;A.idle=0;D.stopped=true;D.demo=false;acts.push("mă așez");did=true}
+  if(has(/\b(asaza|sezi|stai jos|stai pe)\b/)){A.mode="sit";A.hold=true;A.idle=0;D.stopped=true;D.demo=false;acts.push(SKIRT()?"rămân în picioare":"mă așez");did=true}
   if(has(/\b(ridica|stai in picioare|in picioare|ridic)\b/)){A.hold=false;A.mode="stand";acts.push("mă ridic în picioare");did=true}
   if(has(/\b(dormi|somn|adormi)\b/)){A.mode="sleep";A.hold=true;acts.push("mă prefac că dorm");did=true}
   if(has(/\b(trezeste|trezesc|treaz)\b/)){A.hold=false;A.mode="stand";acts.push("mă trezesc");did=true}
@@ -2528,7 +2566,7 @@ const ZI=["persian_garden","palace","oasis","night_garden"];let zi=0;
 const sold=(a,b)=>{};
 const IMPL={
  stand:{b:1,run:()=>{A.hold=false;A.mode="stand";return""}},
- sit:{b:1,run:()=>{A.mode="sit";A.hold=true;A.idle=0;D.stopped=true;D.demo=false;return"Mă așez în genunchi, ca să stau frumos."}},
+ sit:{b:1,run:()=>{A.mode="sit";A.hold=true;A.idle=0;D.stopped=true;D.demo=false;return SKIRT()?"Prefer să rămân în picioare.":"Mă așez în genunchi, ca să stau frumos."}},
  stand_up:{b:1,run:()=>{A.hold=false;A.mode="stand";return""}},
  neutral:{b:1,run:()=>{$("neutral").click();H.man=null;return""}},
  face_user:{b:1,run:()=>{H.man=null;H.tgt=0;return""}},
@@ -5163,7 +5201,7 @@ window.__rel={speakAs:(a,b)=>speakAs(a,b),REL:()=>REL,relBump,relGet,pronFix,PRO
 (()=>{const h=document.createElement("div");h.className="fr";let v=Math.round(duckLvl()*100);
   h.innerHTML='<h2>Muzică la vorbit</h2><label>Volumul muzicii când vorbesc: <b id="duckv">'+v+'%</b> din volumul curent<input type="range" id="duck" min="0" max="100" value="'+v+'"></label><div class="hint">100% = muzica nu scade deloc; 0% = aproape mută cât vorbesc.</div>';
   const pan=$("aipan")||$("panel");pan.appendChild(h);
-  $("duck").oninput=e=>{$("duckv").textContent=e.target.value+"%";try{localStorage.setItem("av3d:duck",e.target.value)}catch(_){}}})();
+  $("duck").oninput=e=>{$("duckv").textContent=e.target.value+"%";try{localStorage.setItem("av3d:duck90",e.target.value)}catch(_){}}})();
 /* ================= MULAN (univers separat: „Mulan – Mantia Sângerie”) ================= */
 (()=>{
 PROFS.mulan=Object.assign({name:"Mulan",intelligence:"practică, disciplinată, atentă la consecințe",desire:"să-i protejeze pe cei apropiați, să acționeze cu onoare și prudență, să învețe din greșeli, să-și păstreze autonomia",curiosity:["ce te îngrijorează","ce ai de gând să faci","cum îi protejezi pe ai tăi"],noticesFirst:["consecința unei decizii","cine e expus riscului","ce lipsește pentru a duce lucrul la capăt"],blindSpot:"se ține prea mult de disciplină și își ascunde îndoielile",speechStyle:"direct, modest, cald fără emfază; uneori umor sec; spune clar ce știe și ce nu știe",groupRole:"soldatul prudent și loial, cea care pune întrebări practice",contradiction:"ascultă argumente, dar nu cedează când e vorba de siguranța altora",knowledgeLimits:["nu inventează scene, date sau relații din povestea ei","nu cunoaște personajele din Fiicele Stelei decât din întâlnirea virtuală"]},PROFS.mulan||{});
