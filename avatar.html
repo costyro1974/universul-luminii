@@ -6135,20 +6135,48 @@ document.addEventListener("pointerdown",e=>{if(!panel.contains(e.target)&&e.targ
 {const bk=[...document.querySelectorAll("a")].find(a=>a.getAttribute("href")==="index.html");if(bk){bk.textContent="⌂";bk.title="Universul Luminii";bk.style.cssText+=";width:40px;height:40px;display:flex;align-items:center;justify-content:center;padding:0;font-size:22px;right:8px;top:8px"}}
 try{msg("Atinge ☰ pentru setări. Se retrag singure.")}catch(e){}
 })();
-/* ===== VOCE PE TELEFON: deblocare la prima atingere + mesaj dacă nu există voce în română ===== */
+/* ===== VOCE PE TELEFON: deblocare la atingere + reîncercare + test ===== */
 (()=>{
-if(!(window.__pub&&window.__pub.on)||!window.speechSynthesis)return;
+if(!(window.__pub&&window.__pub.on))return;
+const mob=window.__pub.mob;
+if(!window.speechSynthesis){if(mob)setTimeout(()=>msg("Acest browser nu poate vorbi. Deschide pagina direct în Chrome (Android) sau Safari (iPhone), nu din Messenger, WhatsApp sau Facebook."),3000);return}
 const ss=window.speechSynthesis,_sp=ss.speak.bind(ss);
-ss.speak=function(u){try{if(u&&!u.voice&&!u.lang)u.lang="ro-RO"}catch(e){}return _sp(u)};
-let unlocked=false;
-const unlock=()=>{if(unlocked)return;unlocked=true;
-  try{ss.resume();const u=new SpeechSynthesisUtterance(" ");u.volume=0;u.lang="ro-RO";_sp(u)}catch(e){}
+const roVoices=()=>ss.getVoices().filter(v=>/^ro/i.test(v.lang));
+/* dacă vocea aleasă eșuează, mai încearcă o dată cu vocea implicită a telefonului */
+ss.speak=function(u){
+  try{if(!u.voice&&!u.lang)u.lang="ro-RO";else if(u.lang)u.lang=u.lang.replace("_","-");
+    u.addEventListener("error",e=>{if(!/synthesis|voice|language|network/.test(e.error||""))return;
+      const r=new SpeechSynthesisUtterance(u.text);r.lang="ro-RO";r.rate=u.rate;r.pitch=u.pitch;
+      r.onstart=u.onstart;r.onend=u.onend;r.onboundary=u.onboundary;_sp(r)},{once:true})}catch(e){}
+  return _sp(u)};
+/* se repetă la fiecare atingere până când telefonul chiar acceptă vocea */
+const EV=["touchend","pointerup","click","keydown"];
+let ok=false,told=false;
+const done=()=>{if(ok)return;ok=true;EV.forEach(e=>document.removeEventListener(e,unlock,true));
+  const b=document.getElementById("voxb");if(b)b.remove()};
+function unlock(){if(ok)return;
+  try{if(ss.speaking||ss.pending)ss.cancel();ss.resume();
+    const u=new SpeechSynthesisUtterance(".");u.volume=0;u.lang="ro-RO";u.onstart=u.onend=done;_sp(u)}catch(e){}
   try{loadVoices()}catch(e){}
-  const b=document.getElementById("voxb");if(b)b.remove();
-  setTimeout(()=>{try{const ro=ss.getVoices().filter(v=>/^ro/i.test(v.lang));
-    if(!ro.length&&window.__pub.mob)msg("Telefonul nu are voce în română. Pe Android: Setări → Gestionare generală → Text-to-speech → Google → descarcă limba română. Pe iPhone: Setări → Accesibilitate → Conținut vorbit → Voci → Română.")}catch(e){}},1500)};
-["pointerdown","touchend","click","keydown"].forEach(e=>document.addEventListener(e,unlock,{once:true,capture:true,passive:true}));
-if(window.__pub.mob){const b=document.createElement("div");b.id="voxb";b.textContent="🔊 Atinge ecranul pentru a porni vocea";b.style.cssText="position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:9998;background:rgba(20,16,30,.92);color:#f3d9a0;padding:8px 14px;border-radius:99px;font:13px system-ui;border:1px solid rgba(243,217,160,.4);pointer-events:none";document.body.appendChild(b);setTimeout(()=>b.remove(),20000)}
+  if(!told){told=true;setTimeout(()=>{try{if(mob&&ss.getVoices().length&&!roVoices().length)msg("Telefonul nu are voce în română. Android: Setări → caută «Text în vorbire» → Google → instalează româna. iPhone: Setări → Accesibilitate → Conținut vorbit → Voci → Română.")}catch(e){}},1500)}}
+EV.forEach(e=>document.addEventListener(e,unlock,{capture:true,passive:true}));
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)ss.resume()});
+if(mob){
+  const b=document.createElement("div");b.id="voxb";b.textContent="🔊 Atinge ecranul pentru a porni vocea";b.style.cssText="position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:9998;background:rgba(20,16,30,.92);color:#f3d9a0;padding:8px 14px;border-radius:99px;font:13px system-ui;border:1px solid rgba(243,217,160,.4);pointer-events:none";document.body.appendChild(b);setTimeout(()=>b.remove(),20000);
+  /* buton de test, cu rezultatul scris sub el */
+  const box=document.createElement("div");box.style.cssText="margin:4px 0 10px";
+  box.innerHTML='<button id="vtest" style="width:100%">🔊 Test voce</button><div id="vtres" class="hint"></div>';
+  const P=$("panel");P.insertBefore(box,P.firstChild);
+  $("vtest").onclick=()=>{const out=$("vtres");
+    const info=()=>"Voci: "+ss.getVoices().length+", în română: "+roVoices().length+". ";
+    out.textContent=info()+"Se încearcă…";
+    const u=new SpeechSynthesisUtterance("Bună! Acum mă auzi?");const v=roVoices()[0];if(v){u.voice=v;u.lang=v.lang}else u.lang="ro-RO";
+    let began=false;
+    u.onstart=()=>{began=true;done();out.textContent=info()+"Vocea a pornit. Dacă nu auzi nimic, mărește volumul media și scoate telefonul de pe silențios."};
+    u.addEventListener("error",e=>{began=true;out.textContent=info()+"Eroare: "+e.error});
+    ss.resume();ss.speak(u);
+    setTimeout(()=>{if(!began)out.textContent=info()+"Vocea nu pornește în acest browser."},4000)};
+}
 })();
 /*FRAMES*/
 /* ---- rame colorate pe zone de meniu ---- */
@@ -6237,7 +6265,9 @@ const fixShePeople=t=>{let un="";try{un=($("uname").value||"").trim()}catch(e){}
 /*PRON-END*/
 const _gfP=gramFix;gramFix=function(t){return t?fixShePeople(_gfP(t)):t};
 let lastSpoken="";const _siP=sayInteract;sayInteract=function(text,...a){if(typeof text==="string")text=window.__gfix(CUR,gramFix(text));lastSpoken=text;return _siP(text,...a)};
-const _saP=speakAs;speakAs=function(s,t,...a){if(typeof t==="string")t=gramFix(t);return _saP(s,t,...a)};
+/* între fete: „noi două”, nu „noi doi” */
+const femPair=t=>t.replace(/(?<![A-Za-zĂÂÎȘȚăâîșț])((?:noi|voi)(?: amândoi| doi)|amândoi)(?![A-Za-zĂÂÎȘȚăâîșț])/gi,m=>m.replace(/amândoi$/i,"amândouă").replace(/doi$/i,"două"));
+const _saP=speakAs;speakAs=function(s,t,...a){if(typeof t==="string"){t=gramFix(t);const on=SLOTS.filter(x=>!x.away);if(on.length>1&&!on.some(x=>MALEP(x.cfg.persona)))t=femPair(t)}return _saP(s,t,...a)};
 /* replica locală dată utilizatorului intră în istoric, ca AI-ul să continue de acolo */
 const _ccP=convContinue;convContinue=function(t,raw){
   lastSpoken="";const s=CUR,ok=_ccP(t,raw);
@@ -6423,7 +6453,7 @@ function rpTick(){
   if(!RP.next)RP.next=now+10*60000;
   if(now>RP.next){RP.next=now+(20+Math.random()*20)*60000;const on=ONS();if(on.length<2)return;
     const a=pick(on),b=pick(on.filter(s=>s!==a));
-    if(rpTier(rpRel(a,b))!=="distanți"&&!cfActive(a,b))rpNew(a,b,"vorbă","în câteva minute stăm de vorbă, doar noi doi",now+8*60000)}
+    if(rpTier(rpRel(a,b))!=="distanți"&&!cfActive(a,b))rpNew(a,b,"vorbă","în câteva minute stăm de vorbă, doar noi "+(MALEP(a.cfg.persona)||MALEP(b.cfg.persona)?"doi":"două"),now+8*60000)}
   /* anunță schimbarea de treaptă */
   SLOTS.forEach((a,i)=>SLOTS.slice(i+1).forEach(b=>{const k=a.cfg.name+"|"+b.cfg.name,t=rpTier(rpRel(a,b));
     if(RP.tier[k]&&RP.tier[k]!==t)msg(a.cfg.name+" și "+b.cfg.name+" sunt acum "+t+".");RP.tier[k]=t}));rpSave()}
