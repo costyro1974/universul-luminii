@@ -1699,7 +1699,7 @@ function stopSpeech(){if(window.speechSynthesis)speechSynthesis.cancel();speakin
 $("stop").onclick=()=>{stopSpeech();disconnect();msg("")};
 $("say").onclick=()=>{
   const t=$("txt").value.trim();if(!t||!window.speechSynthesis)return;stopSpeech();disconnect();
-  const u=new SpeechSynthesisUtterance(t);const v=voices[+$("voice").value];if(v){u.voice=v;u.lang=v.lang}u.rate=+$("rate").value;
+  const u=new SpeechSynthesisUtterance(t);const v=voices[+$("voice").value];if(v){u.voice=v;u.lang=v.lang}u.rate=+$("rate").value;if(CUR)u.pitch=pitchFor(CUR);
   u.onstart=()=>{speaking=true};u.onend=u.onerror=()=>{speaking=false};
   u.onboundary=()=>{speakPulse=1};
   speechSynthesis.speak(u);
@@ -1737,7 +1737,7 @@ function speakNative(text){return new Promise(res=>{
   if(!window.speechSynthesis){res();return}
   let done=false,secs=0;const rate=+$("rate").value||1,limit=Math.max(8,Math.ceil(text.length*.11/rate)+6);
   const fin=()=>{if(done)return;done=true;clearInterval(iv);speaking=false;setTimeout(res,80)};
-  const u=new SpeechSynthesisUtterance(text),v=voices[+$("voice").value];if(v){u.voice=v;u.lang=v.lang}u.rate=rate;
+  const u=new SpeechSynthesisUtterance(text),v=voices[+$("voice").value];if(v){u.voice=v;u.lang=v.lang}u.rate=rate;if(CUR)u.pitch=pitchFor(CUR);
   u.onstart=()=>{speaking=true};u.onend=fin;u.onerror=fin;u.onboundary=()=>{speakPulse=1;secs=0};
   const iv=setInterval(()=>{if(readPaused)return;if(++secs>limit){try{speechSynthesis.cancel()}catch(e){}fin()}},1000);
   speechSynthesis.speak(u)})}
@@ -1834,7 +1834,7 @@ if(CUR&&CUR.away)return;
   if(!$("ivoice").checked||reading||!window.speechSynthesis)return;
   if(!multi)speechSynthesis.cancel();else if(speechSynthesis.pending&&!force)return;
   const u=new SpeechSynthesisUtterance(text),v=curVoice();if(v){u.voice=v;u.lang=v.lang}
-  u.rate=(+$("rate").value||1)*(.95+Math.random()*.15);u.pitch=(pitch||1)*(multi?pitchFor(me):1);if(multi)u.rate*=spdFor(me);
+  u.rate=(+$("rate").value||1)*(.95+Math.random()*.15);u.pitch=(pitch||1)*(me?pitchFor(me):1);if(multi)u.rate*=spdFor(me);
   u.onstart=()=>{speaking=true;SPKR=me;if(musicOn)duckMusic(true)};u.onend=u.onerror=()=>{speaking=false;duckMusic(false)};u.onboundary=()=>{speakPulse=1};
   speechSynthesis.speak(u);
 }
@@ -3451,6 +3451,8 @@ function persist(){if(RESTORING)return;try{if(!SLOTS.some(s=>s.cfg.model))return
   $("scl").oninput=()=>{const v=+$("scl").value;SEL.cfg.scale=v;S.scl=v;$("sclv").textContent=Math.round(v*100)+"%";if(S.root)S.root.scale.setScalar(v);persist();frame()};
   $("persona").onchange=()=>{SEL.cfg.persona=$("persona").value;if(SEL.cfg.model)charSet(SEL.cfg.model,{persona:SEL.cfg.persona});moodSwap(CUR);persist()};
   $("pitchs").oninput=()=>{SEL.cfg.pitch=+$("pitchs").value;persist()};
+  $("pitchs").onchange=()=>{if(!window.speechSynthesis)return;const v=voiceFor(SEL),u=new SpeechSynthesisUtterance("Bună, sunt "+SEL.cfg.name+". Așa sună vocea mea.");
+    if(v){u.voice=v;u.lang=v.lang}u.pitch=pitchFor(SEL);speechSynthesis.cancel();speechSynthesis.speak(u)};
   $("voice").addEventListener("change",()=>{const v=voices[+$("voice").value];if(v){SEL.cfg.voice=v.name;persist()}});
 
 })();
