@@ -3214,6 +3214,9 @@ function danceLock(dt,liftL,liftR,th){
   const B=S.B||{};if(!B.leftFoot||!B.rightFoot||!B.leftLowerLeg||!B.rightLowerLeg||S.footRest==null)return;
   S.root.updateMatrixWorld(true);
   const D2=S.dl||(S.dl={}),ry=S.root.position.y+S.footRest;
+  /* băieți: pas lateral cu talpa pe sol, alternativ stânga / dreapta */
+  const sl=(CUR&&MALEP(CUR.cfg.persona)&&SP.jmp<.3&&SP.run<.3)?Math.min(1,D.k||0):0,sv=Math.sin((D.phase+(S.phOff||0))*Math.PI/2);
+  if(sl>0){B.hips.position.y-=.03*sl*sv*sv;S.root.updateMatrixWorld(true)}
   for(const [k,up,low,foot,lift,o] of [["L",B.leftUpperLeg,B.leftLowerLeg,B.leftFoot,liftL,"R"],["R",B.rightUpperLeg,B.rightLowerLeg,B.rightFoot,liftR,"L"]]){
     const fk=foot.getWorldPosition(new THREE.Vector3());
     let a=D2[k];if(!a){const p=S.fl&&S.fl[k].p;a=D2[k]={pos:p?S.root.localToWorld(p.clone()):fk.clone(),home:S.root.worldToLocal(fk.clone()),t:1,from:null}}
@@ -3222,11 +3225,16 @@ function danceLock(dt,liftL,liftR,th){
     let h=0;
     if(a.t<1){a.t=Math.min(1,a.t+dt/.28);const e=a.t*a.t*(3-2*a.t);a.pos.lerpVectors(a.from,want,e);h=Math.sin(Math.PI*a.t)*.05}
     const tgt=a.pos.clone();tgt.y=Math.max(ry+h,lift>th?fk.y:ry);
+    const s1=k==="L"?sv:-sv;
+    if(sl>0&&s1>0&&D2[o]){const out=Math.sign(a.home.x-D2[o].home.x)||1,v=.16*sl*s1*s1*out;
+      tgt.add(S.root.localToWorld(new THREE.Vector3(v,0,0)).sub(S.root.localToWorld(new THREE.Vector3())));tgt.y=ry+h}
     legIK(up,low,foot,tgt);
   }
 }
 function danceStep(dt,t,sw){
   const B=S.B||{};
+  const xtH=(o,x,y,z)=>{if(HF)xt(o,x,y,z)};
+  const HF=(CUR&&MALEP(CUR.cfg.persona))?0:1; /* legănarea șoldurilor doar la fete */
   idleStep(dt,t);
   const dg=+$("dgain").value,on=$("dance").checked&&(musicOn||micOn||D.demo||window.__dp!=null)&&!D.stopped&&VIEW==="hall";
   let E=on?Math.max(.35,D.energy,D.demo?.7:0)*dg:0;
@@ -3285,7 +3293,7 @@ function danceStep(dt,t,sw){
    const mm=k=>(Z[k]||0)*K*(1-sk)*(1-ju)*(MOVEP[CUR&&CUR.cfg.persona]||{amp:1}).amp,dd=Math.max(0,Math.sin(p)),dd2=Math.max(0,-Math.sin(p));
    let w;
    if((w=mm("salsa"))>.01){ // cadere de șold în opt, coate lipite de corp, mâini care rotesc
-     xt(B.hips,.05*Math.sin(p*2)*w,.30*Math.sin(p)*w,0);xt(B.spine,0,-.16*Math.sin(p)*w,0);xt(B.chest,0,-.10*Math.sin(p)*w,0);
+     xtH(B.hips,.05*Math.sin(p*2)*w,.30*Math.sin(p)*w,0);xt(B.spine,0,-.16*Math.sin(p)*w,0);xt(B.chest,0,-.10*Math.sin(p)*w,0);
      xt(S.armL,-.25*w,0,(.45+.18*Math.sin(p*2))*w);xt(S.armR,-.25*w,0,-(.45+.18*Math.sin(p*2+1.6))*w);
      xt(B.leftLowerArm,0,-.95*w,0);xt(B.rightLowerArm,0,.95*w,0);xt(B.leftHand,0,0,.5*Math.sin(p*2)*w);xt(B.rightHand,0,0,-.5*Math.sin(p*2+1.6)*w)}
    if((w=mm("hiphop"))>.01){ // bounce adânc pe fiecare timp, trunchi aplecat, brațe unghiulare tăiate
@@ -3301,7 +3309,7 @@ function danceStep(dt,t,sw){
    if((w=mm("swing"))>.01){ // lovituri laterale de picior, balans al brațelor în opoziție, înclinare laterală
      xt(B.leftLowerLeg,(.9*dd*w)*LK,0,0);xt(B.rightLowerLeg,(.9*dd2*w)*LK,0,0);xt(B.leftUpperLeg,(-.25*dd*w)*LK,0,0);xt(B.rightUpperLeg,(-.25*dd2*w)*LK,0,0);
      xt(S.armL,-.55*Math.sin(p)*w,0,.35*w);xt(S.armR,.55*Math.sin(p)*w,0,-.35*w);xt(B.leftLowerArm,0,-.7*w,0);xt(B.rightLowerArm,0,.7*w,0);
-     xt(B.spine,0,0,.12*Math.sin(p)*w);xt(B.hips,0,0,-.10*Math.sin(p)*w)}
+     xt(B.spine,0,0,.12*Math.sin(p)*w);xtH(B.hips,0,0,-.10*Math.sin(p)*w)}
    if((w=mm("kpop"))>.01){ // poziții bruște ținute pe timp, privire în sus, pași mici
      const qs=Math.floor(beat)%4,T=[[1.7,.2,0,.9],[1.0,1.0,.3,.3],[.2,1.8,.9,0],[1.3,1.3,.6,.6]][qs],Q=S.kp||(S.kp=[0,0,0,0]);for(let i=0;i<4;i++)Q[i]+=(T[i]-Q[i])*Math.min(1,dt*16);
      xt(S.armL,-.30*Q[2]*w,0,Q[0]*w);xt(S.armR,-.30*Q[3]*w,0,-Q[1]*w);xt(B.leftLowerArm,0,-.4*Q[0]*w,0);xt(B.rightLowerArm,0,.4*Q[1]*w,0);
@@ -3314,7 +3322,7 @@ function danceStep(dt,t,sw){
      xt(B.rightUpperLeg,(-.55*stomp*w)*LK,0,0);xt(B.rightLowerLeg,(.7*stomp*w)*LK,0,0)}
    if((w=mm("hora"))>.01){ // brațe întinse lateral ca într-un lanț, săritură mică, înclinare spre pasul lateral
      xt(S.armL,-.12*w,0,1.05*w);xt(S.armR,-.12*w,0,-1.05*w);xt(B.leftLowerArm,0,-.30*w,0);xt(B.rightLowerArm,0,.30*w,0);
-     xt(B.spine,0,0,.10*Math.sin(p*.5)*w);xt(B.hips,0,0,-.06*Math.sin(p*.5)*w);
+     xt(B.spine,0,0,.10*Math.sin(p*.5)*w);xtH(B.hips,0,0,-.06*Math.sin(p*.5)*w);
      xt(B.leftUpperLeg,(-.25*dd*w)*LK,0,0);xt(B.rightUpperLeg,(-.25*dd2*w)*LK,0,0)}
    if((w=mm("tango"))>.01){ // poziție de ținere, privire laterală tăiată, mers staccato
      const hs=(Math.floor(beat/2)%2?1:-1),sn=Math.min(1,(beat%2)*5);
@@ -3340,15 +3348,15 @@ function danceStep(dt,t,sw){
   xt(B.leftShoulder,0,0,SP.sh*K*.35*s1);xt(B.rightShoulder,0,0,SP.sh*K*.35*s1);
   // trunchi, șolduri: mers pe loc cu unduirea șoldurilor și transfer de greutate
   const w=Math.sin(p),w2=Math.sin(p*2),cw=Math.cos(p);   // w>0: greutatea pe piciorul stâng
-  bone(B.hips,K*SP.hip*.05*w2,K*SP.hip*.38*Math.sin(p+1.3)*(1-ju),-K*SP.hip*.30*w);
-  bone(B.spine,K*.03*bounce,K*-SP.hip*.14*Math.sin(p+1.3),K*SP.hip*.10*w);
-  bone(B.chest,K*.05*bounce+st*-.18,K*-SP.hip*.22*Math.sin(p+1.3),K*SP.hip*.20*w+K*SP.sh*.08*c1);
+  bone(B.hips,K*SP.hip*HF*.05*w2,K*SP.hip*HF*.38*Math.sin(p+1.3)*(1-ju),-K*SP.hip*HF*.30*w);
+  bone(B.spine,K*.03*bounce,K*-SP.hip*HF*.14*Math.sin(p+1.3),K*SP.hip*HF*.10*w);
+  bone(B.chest,K*.05*bounce+st*-.18,K*-SP.hip*HF*.22*Math.sin(p+1.3),K*SP.hip*HF*.20*w+K*SP.sh*.08*c1);
   // picioare: piciorul liber se ridică ușor, cel de sprijin preia greutatea
   const sqV=SP.squat*K*us*((CUR&&CUR.cfg.persona==='darian')?1:.35),sq=Math.min(1,sqV+J.c+(S.stSq||0)),rn=SP.run*K;
   const liftL=SP.step*K*Math.max(0,-w)*(1+rn*.6)+(S.wk?S.wk.lL:0)+(S.fl2?S.fl2.L:0),liftR=SP.step*K*Math.max(0,w)*(1+rn*.6)+(S.wk?S.wk.lR:0)+(S.fl2?S.fl2.R:0);
   const tuck=J.air?(.35+.35*Math.min(1,J.h/.3))*(1-SP.jack):0;
   const knee=SP.knee*K*(.35+.65*bounce)*(1-J.c*2)+tuck,sitUp=-1.2*sk,sitLow=2.77*sk;
-  const Ah=SP.hipX*K*(1-sk)*(S.wk?1:+($("sway2")?$("sway2").value:1)),adduct=-(Ah*w)/.8;
+  const Ah=SP.hipX*HF*K*(1-sk)*(S.wk?1:+($("sway2")?$("sway2").value:1)),adduct=-(Ah*w)/.8;
   const spread=ju*jo*.30+(J.air&&SP.jack>.5?0:0);
   const FAS=window.__fas==null?1:window.__fas,faL=(S.wk&&S.wk.faL||0)*(1-sk)*FAS,faR=(S.wk&&S.wk.faR||0)*(1-sk)*FAS;
   const uxL=-knee*.8-liftL*.75-sq*1.4-tuck*.4+faL,lxL=knee*1.5+liftL*1.25+sq*2.2+tuck*.5,uxR=-knee*.8-liftR*.75-sq*1.4-tuck*.4+faR,lxR=knee*1.5+liftR*1.25+sq*2.2+tuck*.5;
@@ -3357,7 +3365,7 @@ function danceStep(dt,t,sw){
   bone(B.leftLowerLeg,lxL*(1-sk)+sitLow,0,0);
   bone(B.rightLowerLeg,lxR*(1-sk)+sitLow,0,0);
   // laba: sprijin = plată pe sol; liber = vârf arcuit; în aer = flexie plantară; în genunchi = tălpile pe podea, vârfurile spre spate
-  const hipX=K*SP.hip*.05*w2+.0;
+  const hipX=K*SP.hip*HF*.05*w2+.0;
   const ftx=(lift,ux,lx)=>{const sw=1-Math.min(1,lift/(SP.step*K*.35+.001));return(-(ux+lx+hipX)*sw+(-knee*.3+lift*.5)*(1-sw))};
   const plant=J.air?.55:(J.st==="push"?.5*J.armU:0);
   bone(B.leftFoot,(ftx(liftL,uxL,lxL)+plant)*(1-sk)+sk*FOOTK,0,0);bone(B.rightFoot,(ftx(liftR,uxR,lxR)+plant)*(1-sk)+sk*FOOTK,0,0);
