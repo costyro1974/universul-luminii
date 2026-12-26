@@ -1552,7 +1552,7 @@ function loadBuffer(buf,name,save){
           if(!S.head&&/(^|[^a-z])head$|^head|mixamorig.?head$/.test(n)&&!/top|end|nub/.test(n))S.head=o;
           else if(!S.neck&&/neck/.test(n))S.neck=o;else if(!S.spine&&/spine2|chest|spine1/.test(n))S.spine=o}
       });
-      scene.add(root);S.root=root;S.rootBase=root.rotation.y;root.position.x=S.slotX||0;if(name&&tgtSlot.cfg)tgtSlot.cfg.model=name;try{const q=JSON.parse(localStorage.getItem('av3d:pos:'+name));S.kUser=q&&q.k!=null?q.k:null;S.offX=S.userX=q&&q.x||0}catch(e){S.kUser=null;S.offX=0}S.kAuto=0;root.updateMatrixWorld(true);
+      scene.add(root);S.root=root;S.rootBase=root.rotation.y;root.position.x=S.slotX||0;if(name&&tgtSlot.cfg)tgtSlot.cfg.model=name;try{const q=JSON.parse(localStorage.getItem('av3d:pos:'+name));S.kUser=q&&q.k!=null?q.k:null;S.offX=S.userX=0}catch(e){S.kUser=null;S.offX=0}S.kAuto=0;root.updateMatrixWorld(true);
       if(S.head)S.head.getWorldPosition(S.headPos);else{const b=new THREE.Box3(),tb=new THREE.Box3();root.traverse(o=>{if(o.isMesh&&o.geometry){o.geometry.computeBoundingBox();tb.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);b.union(tb)}});S.headPos.set((b.min.x+b.max.x)/2,b.max.y-(b.max.y-b.min.y)*.08,(b.min.z+b.max.z)/2)}
       [S.head,S.neck,S.spine,S.armL,S.armR].forEach(b=>{if(b)S.base[b.uuid]=b.quaternion.clone()});
       frame();
@@ -1575,8 +1575,11 @@ function frame(){
   else if(v==="portrait"){cy=hp.y+H*.04;vis=H*.2*THREE.MathUtils.lerp(.8,1.3,z)}
   else{cy=hp.y-H*.02;vis=H*.4*THREE.MathUtils.lerp(.8,1.3,z)}
   const d=vis/f;
-  let dd=d,cx=v==='video'?hp.x+.35:hp.x+(S.slotX||0);
-  if(SLOTS.length>1&&(v==="body"||v==="video")&&!bb.isEmpty()){cx=(bb.min.x+bb.max.x)/2;dd=Math.max(d,(bb.max.x-bb.min.x+(window.__pub&&window.__pub.mob?.1:.5))/(f*cam.aspect))}
+  let dd=d,cx=v==='video'?.35:0;
+  const SX=SLOTS.filter(x=>!x.away).map(x=>{const o=x===CUR?S:(x.st.o&&x.st.o[0])||{};return o.slotTX!=null?o.slotTX:(o.slotX||0)});
+  if(SX.length>1&&v!=="video"){dd=Math.max(d,(2*Math.max(...SX.map(Math.abs))+.9)/(f*cam.aspect));
+    if(dd>d*1.3){cy=(top+bot)/2;dd=Math.max(dd,H*1.12/f)}}
+  else if(SX.length>1){cx=0;dd=Math.max(d,(2*Math.max(...SX.map(Math.abs))+1.2)/(f*cam.aspect))}
   const pOpen=!document.body.classList.contains("nop")&&innerWidth>700,pw=pOpen?320:0;
   if(SLOTS.length>1&&pw){dd=Math.max(dd,(bb.isEmpty()?1:(bb.max.x-bb.min.x+.5))/(f*(innerWidth-pw)/innerHeight));cam.setViewOffset(innerWidth,innerHeight,-pw/2,0,innerWidth,innerHeight)}else cam.clearViewOffset();
   ZB={cx,cy,dd,z:hp.z,H,box:zoomBox()};applyZoom();
@@ -2833,7 +2836,8 @@ function walkStep(dt){
     if(S.home){S.offX=(S.offX||0)*(1-Math.min(1,dt*2));S.offZ=(S.offZ||0)*(1-Math.min(1,dt*2));if(Math.abs(S.offX)+Math.abs(S.offZ)<.005){S.offX=S.offZ=0;S.home=false}return}
     /* revenire singură spre centru după un timp de liniște */
     const ux=S.userX||0,far=Math.abs((S.offX||0)-ux)+Math.abs(S.offZ||0)>.04;
-    if(far&&!((musicOn&&!D.stopped)||D.demo)&&!vidOn&&!reading&&A.sit<.3&&!SHOW.on&&!S.leaving&&!(S.comfUntil>Date.now())){S.idleT=(S.idleT||0)+dt;if(S.idleT>4){const dx=ux-(S.offX||0),dz=-(S.offZ||0),d=Math.hypot(dx,dz);startWalk(dx,dz,Math.max(2,Math.round(d/.3)),Math.max(1.8,d/.5));S.idleT=0}}else S.idleT=0;
+    if(far&&!((musicOn&&!D.stopped)||D.demo)&&!vidOn&&!reading&&A.sit<.3&&!SHOW.on&&!S.leaving&&!(S.comfUntil>Date.now())){S.idleT=(S.idleT||0)+dt;if(S.idleT>4){const dx=ux-(S.offX||0),dz=-(S.offZ||0),d=Math.hypot(dx,dz);startWalk(dx,dz,Math.max(2,Math.round(d/.3)),Math.max(1.8,d/.5));S.idleT=0}}else if(far&&((musicOn&&!D.stopped)||D.demo||reading)&&!vidOn&&A.sit<.3&&!SHOW.on&&!S.leaving&&!(S.comfUntil>Date.now())){S.idleT=(S.idleT||0)+dt;
+      if(S.idleT>4){const k=Math.min(1,dt*.8);S.offX=(S.offX||0)+(ux-(S.offX||0))*k;S.offZ=(S.offZ||0)*(1-k)}}else S.idleT=0;
     return}
   W.t+=dt;const x=Math.min(1,W.t/W.dur),far=Math.hypot(W.dx,W.dz)>.25;
   const xm=far?Math.max(0,Math.min(1,(x-.1)/.8)):x,e=far?TRAP(xm,.12):SMOOTH(xm);
@@ -6331,19 +6335,6 @@ if(mob){
     ss.resume();ss.speak(u);
     setTimeout(()=>{if(!began)out.textContent=info()+"Vocea nu pornește în acest browser."},4000)};
 }
-})();
-/* ===== CENTRARE PE TELEFON: camera urmărește lin personajele prezente ===== */
-(()=>{
-const phone=()=>matchMedia("(max-width:700px), (max-height:500px) and (pointer:coarse)").matches||!!(window.__pub&&window.__pub.mob);
-let last=performance.now();
-const tick=now=>{requestAnimationFrame(tick);
-  const dt=Math.min(.1,(now-last)/1000);last=now;
-  if(!phone()||ZOOM.k>1||$("view").value==="video"||($("movemode")&&$("movemode").checked))return;
-  const xs=SLOTS.filter(s=>!s.away&&!(s===CUR?S:s.st.o&&s.st.o[0]||{}).leaving).map(slotRoot).filter(r=>r&&r.visible).map(r=>r.position.x);
-  if(!xs.length)return;
-  const d=((Math.min(...xs)+Math.max(...xs))/2-ctl.target.x)*Math.min(1,dt*3);
-  ctl.target.x+=d;cam.position.x+=d};
-requestAnimationFrame(tick);
 })();
 /*FRAMES*/
 /* ---- rame colorate pe zone de meniu ---- */
