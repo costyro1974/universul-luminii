@@ -6332,6 +6332,19 @@ if(mob){
     setTimeout(()=>{if(!began)out.textContent=info()+"Vocea nu pornește în acest browser."},4000)};
 }
 })();
+/* ===== CENTRARE PE TELEFON: camera urmărește lin personajele prezente ===== */
+(()=>{
+const phone=()=>matchMedia("(max-width:700px), (max-height:500px) and (pointer:coarse)").matches||!!(window.__pub&&window.__pub.mob);
+let last=performance.now();
+const tick=now=>{requestAnimationFrame(tick);
+  const dt=Math.min(.1,(now-last)/1000);last=now;
+  if(!phone()||ZOOM.k>1||$("view").value==="video"||($("movemode")&&$("movemode").checked))return;
+  const xs=SLOTS.filter(s=>!s.away&&!(s===CUR?S:s.st.o&&s.st.o[0]||{}).leaving).map(slotRoot).filter(r=>r&&r.visible).map(r=>r.position.x);
+  if(!xs.length)return;
+  const d=((Math.min(...xs)+Math.max(...xs))/2-ctl.target.x)*Math.min(1,dt*3);
+  ctl.target.x+=d;cam.position.x+=d};
+requestAnimationFrame(tick);
+})();
 /*FRAMES*/
 /* ---- rame colorate pe zone de meniu ---- */
 (()=>{try{const P=$("panel");if(!P)return;
