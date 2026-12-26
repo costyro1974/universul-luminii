@@ -1,0 +1,812 @@
+{
+  "tip": "lista-vrma",
+  "exportat": "2026-12-26T08:25:52.815Z",
+  "total": 48,
+  "animatii": [
+    {
+      "id": "vmy2p47jngt",
+      "nume": "VRMA_01",
+      "categorie": "dans",
+      "categorieNume": "Dans VRMA",
+      "durataSec": 11.8,
+      "viteza": 1,
+      "bucla": false,
+      "repertoriu": [
+        "ariana",
+        "shirin",
+        "elara",
+        "arla",
+        "mulan",
+        "jasmine",
+        "soraya",
+        "gabitza",
+        "nou",
+        "nou_m",
+        "jucausa",
+        "blanda",
+        "serioasa",
+        "timida",
+        "devenire"
+      ]
+    },
+    {
+      "id": "vmy2p6sd43s",
+      "nume": "VRMA_02",
+      "categorie": "dans",
+      "categorieNume": "Dans VRMA",
+      "durataSec": 7.27,
+      "viteza": 1,
+      "bucla": true,
+      "repertoriu": [
+        "ariana",
+        "shirin",
+        "elara",
+        "arla",
+        "mulan",
+        "jasmine",
+        "soraya",
+        "gabitza",
+        "nou",
+        "nou_m",
+        "jucausa",
+        "blanda",
+        "serioasa",
+        "timida",
+        "devenire"
+      ]
+    },
+    {
+      "id": "vmy2p7bhl1s",
+      "nume": "VRMA_03",
+      "categorie": "gest",
+      "categorieNume": "Gest / expresie",
+      "durataSec": 11.68,
+      "viteza": 1,
+      "bucla": false,
+      "repertoriu": [
+        "ariana",
+        "shirin",
+        "elara",
+        "arla",
+        "mulan",
+        "jasmine",
+        "soraya",
+        "gabitza",
+        "nou",
+        "nou_m",
+        "jucausa",
+        "blanda",
+        "serioasa",
+        "timida",
+        "devenire"
+      ]
+    },
+    {
+      "id": "vmy2p7owulp",
+      "nume": "VRMA_03",
+      "categorie": "act",
+      "categorieNume": "Activitate / joc",
+      "durataSec": 11.68,
+      "viteza": 1,
+      "bucla": false,
+      "repertoriu": [
+        "ariana",
+        "shirin",
+        "elara",
+        "arla",
+        "mulan",
+        "jasmine",
+        "soraya",
+        "gabitza",
+        "nou",
+        "nou_m",
+        "jucausa",
+        "blanda",
+        "serioasa",
+        "timida",
+        "devenire"
+      ]
+    },
+    {
+      "id": "vmy2p7ydnnw",
+      "nume": "VRMA_04",
+      "categorie": "gest",
+      "categorieNume": "Gest / expresie",
+      "durataSec": 9.6,
+      "viteza": 1,
+      "bucla": false,
+      "repertoriu": [
+        "ariana",
+        "shirin",
+        "elara",
+        "arla",
+        "mulan",
+        "jasmine",
+        "soraya",
+        "gabitza",
+        "nou",
+        "nou_m",
+        "jucausa",
+        "blanda",
+        "serioasa",
+        "timida",
+        "devenire"
+      ]
+    },
+    {
+      "id": "vmy2p83r4s3",
+      "nume": "VRMA_05",
+      "categorie": "dans",
+      "categorieNume": "Dans VRMA",
+      "durataSec": 9.32,
+      "viteza": 1,
+      "bucla": false,
+      "repertoriu": [
+        "ariana",
+        "shirin",
+        "elara",
+        "arla",
+        "mulan",
+        "jasmine",
+        "soraya",
+        "gabitza",
+        "nou",
+        "nou_m",
+        "jucausa",
+        "blanda",
+        "serioasa",
+        "timida",
+        "devenire"
+      ]
+    },
+    {
+      "id": "vmy2p8fe3dk",
+      "nume": "VRMA_06",
+      "categorie": "gest",
+      "categorieNume": "Gest / expresie",
+      "durataSec": 7.52,
+      "viteza": 1,
+      "bucla": false,
+      "repertoriu": [
+        "ariana",
+        "shirin",
+        "elara",
+        "arla",
+        "mulan",
+        "jasmine",
+        "soraya",
+        "gabitza",
+        "nou",
+        "nou_m",
+        "jucausa",
+        "blanda",
+        "serioasa",
+        "timida",
+        "devenire"
+      ]
+    },
+    {
+      "id": "vmy2p8m4qnh",
+      "nume": "VRMA_07",
+      "categorie": "r_columns",
+      "categorieNume": "Camera: sport",
+      "durataSec": 11.52,
+      "viteza": 1,
+      "bucla": true,
+      "repertoriu": [
+        "ariana",
+        "shirin",
+        "elara",
+        "arla",
+        "mulan",
+        "jasmine",
+        "soraya",
+        "gabitza",
+        "nou",
+        "nou_m",
+        "jucausa",
+        "blanda",
+        "serioasa",
+        "timida",
+        "devenire"
+      ]
+    },
+    {
+      "id": "vmy2pyko9yq",
+      "nume": "FancyDressParty",
+      "categorie": "dans",
+      "categorieNume": "Dans VRMA",
+      "durataSec": 81.27,
+      "viteza": 1,
+      "bucla": false,
+      "repertoriu": [
+        "ariana",
+        "shirin",
+        "elara",
+        "arla",
+        "mulan",
+        "jasmine",
+        "soraya",
+        "gabitza",
+        "nou",
+        "nou_m",
+        "jucausa",
+        "blanda",
+        "serioasa",
+        "timida",
+        "devenire"
+      ]
+    },
+    {
+      "id": "vmy2qyhta1f",
+      "nume": "A_TPose",
+      "categorie": "gest",
+      "categorieNume": "Gest / expresie",
+      "durataSec": 2.5,
+      "viteza": 1,
+      "bucla": false,
+      "repertoriu": [
+        "arla",
+        "elara",
+        "shirin",
+        "soraya"
+      ]
+    },
+    {
+      "id": "vmy2qyhu6kh",
+      "nume": "Chest_Open",
+      "categorie": "gest",
+      "categorieNume": "Gest / expresie",
+      "durataSec": 1.37,
+      "viteza": 1,
+      "bucla": false,
+      "repertoriu": [
+        "ariana",
+        "nou",
+        "elara"
+      ]
+    },
+    {
+      "id": "vmy2qyhw6af",
+      "nume": "Consume",
+      "categorie": "gest",
+      "categorieNume": "Gest / expresie",
+      "durataSec": 1.33,
+      "viteza": 1,
+      "bucla": false,
+      "repertoriu": [
+        "arla",
+        "nou",
+        "soraya"
+      ]
+    },
+    {
+      "id": "vmy2qyhx33i",
+      "nume": "Farm_Harvest",
+      "categorie": "gest",
+      "categorieNume": "Gest / expresie",
+      "durataSec": 2.5,
+      "viteza": 1,
+      "bucla": false,
+      "repertoriu": [
+        "arla"
+      ]
+    },
+    {
+      "id": "vmy2qyhxm8k",
+      "nume": "Farm_PlantSeed",
+      "categorie": "gest",
+      "categorieNume": "Gest / expresie",
+      "durataSec": 2.77,
+      "viteza": 1,
+      "bucla": false,
+      "repertoriu": [
+        "ariana",
+        "arla"
+      ]
+    },
+    {
+      "id": "vmy2qyhy33s",
+      "nume": "Farm_Watering",
+      "categorie": "gest",
+      "categorieNume": "Gest / expresie",
+      "durataSec": 3.8,
+      "viteza": 1,
+      "bucla": false,
+      "repertoriu": [
+        "mulan",
+        "elara"
+      ]
+    },
+    {
+      "id": "vmy2qyi0eww",
+      "nume": "Idle_FoldArms_Loop",
+      "categorie": "gest",
+      "categorieNume": "Gest / expresie",
+      "durataSec": 2.5,
+      "viteza": 1,
+      "bucla": false,
+      "repertoriu": [
+        "ariana",
+        "elara"
+      ]
+    },
+    {
+      "id": "vmy2qyi0vbr",
+      "nume": "Idle_Lantern_Loop",
+      "categorie": "gest",
+      "categorieNume": "Gest / expresie",
+      "durataSec": 2.5,
+      "viteza": 1,
+      "bucla": false,
+      "repertoriu": [
+        "mulan",
+        "shirin"
+      ]
+    },
+    {
+      "id": "vmy2qyi1rby",
+      "nume": "Idle_No_Loop",
+      "categorie": "gest",
+      "categorieNume": "Gest / expresie",
+      "durataSec": 2.5,
+      "viteza": 1,
+      "bucla": false,
+      "repertoriu": [
+        "arla",
+        "ariana"
+      ]
+    },
+    {
+      "id": "vmy2qyi29qu",
+      "nume": "Idle_Rail_Call",
+      "categorie": "gest",
+      "categorieNume": "Gest / expresie",
+      "durataSec": 2.5,
+      "viteza": 1,
+      "bucla": false,
+      "repertoriu": [
+        "mulan",
+        "elara"
+      ]
+    },
+    {
+      "id": "vmy2qyi2qod",
+      "nume": "Idle_Rail_Loop",
+      "categorie": "gest",
+      "categorieNume": "Gest / expresie",
+      "durataSec": 2.5,
+      "viteza": 1,
+      "bucla": false,
+      "repertoriu": [
+        "elara",
+        "nou"
+      ]
+    },
+    {
+      "id": "vmy2qyi3676",
+      "nume": "Idle_Shield_Break",
+      "categorie": "gest",
+      "categorieNume": "Gest / expresie",
+      "durataSec": 1.07,
+      "viteza": 1,
+      "bucla": false,
+      "repertoriu": [
+        "ariana",
+        "arla",
+        "elara"
+      ]
+    },
+    {
+      "id": "vmy2qyi43nu",
+      "nume": "Idle_Shield_Loop",
+      "categorie": "gest",
+      "categorieNume": "Gest / expresie",
+      "durataSec": 2.5,
+      "viteza": 1,
+      "bucla": false,
+      "repertoriu": [
+        "ariana",
+        "arla",
+        "elara"
+      ]
+    },
+    {
+      "id": "vmy2qyi55xx",
+      "nume": "Idle_TalkingPhone_Loop",
+      "categorie": "gest",
+      "categorieNume": "Gest / expresie",
+      "durataSec": 2.93,
+      "viteza": 1,
+      "bucla": false,
+      "repertoriu": [
+        "arla",
+        "mulan"
+      ]
+    },
+    {
+      "id": "vmy2qyi6zue",
+      "nume": "Melee_Hook_Rec",
+      "categorie": "gest",
+      "categorieNume": "Gest / expresie",
+      "durataSec": 0.6,
+      "viteza": 1,
+      "bucla": false,
+      "repertoriu": [
+        "ariana",
+        "arla",
+        "mulan"
+      ]
+    },
+    {
+      "id": "vmy2qyi9pci",
+      "nume": "NinjaJump_Land",
+      "categorie": "gest",
+      "categorieNume": "Gest / expresie",
+      "durataSec": 1.27,
+      "viteza": 1,
+      "bucla": false,
+      "repertoriu": [
+        "elara",
+        "arla"
+      ]
+    },
+    {
+      "id": "vmy2qyibh07",
+      "nume": "OverhandThrow",
+      "categorie": "gest",
+      "categorieNume": "Gest / expresie",
+      "durataSec": 1.33,
+      "viteza": 0.7,
+      "bucla": false,
+      "repertoriu": [
+        "mulan"
+      ]
+    },
+    {
+      "id": "vmy2qyibzq0",
+      "nume": "Shield_Dash_RM",
+      "categorie": "gest",
+      "categorieNume": "Gest / expresie",
+      "durataSec": 1.1,
+      "viteza": 1,
+      "bucla": false,
+      "repertoriu": [
+        "arla",
+        "elara"
+      ]
+    },
+    {
+      "id": "vmy2qyid4hl",
+      "nume": "Shield_OneShot",
+      "categorie": "gest",
+      "categorieNume": "Gest / expresie",
+      "durataSec": 0.83,
+      "viteza": 1,
+      "bucla": false,
+      "repertoriu": [
+        "ariana",
+        "arla",
+        "elara",
+        "mulan"
+      ]
+    },
+    {
+      "id": "vmy2qyigw6x",
+      "nume": "Sword_Block",
+      "categorie": "gest",
+      "categorieNume": "Gest / expresie",
+      "durataSec": 1.23,
+      "viteza": 1,
+      "bucla": false,
+      "repertoriu": [
+        "ariana",
+        "arla",
+        "shirin"
+      ]
+    },
+    {
+      "id": "vmy2qyihrls",
+      "nume": "Sword_Dash_RM",
+      "categorie": "gest",
+      "categorieNume": "Gest / expresie",
+      "durataSec": 1.57,
+      "viteza": 0.5,
+      "bucla": false,
+      "repertoriu": [
+        "nou",
+        "arla",
+        "mulan"
+      ]
+    },
+    {
+      "id": "vmy2qyiilhl",
+      "nume": "Sword_Regular_A_Rec",
+      "categorie": "gest",
+      "categorieNume": "Gest / expresie",
+      "durataSec": 0.97,
+      "viteza": 1,
+      "bucla": false,
+      "repertoriu": [
+        "elara",
+        "mulan"
+      ]
+    },
+    {
+      "id": "vmy2qyijhnk",
+      "nume": "Sword_Regular_A",
+      "categorie": "gest",
+      "categorieNume": "Gest / expresie",
+      "durataSec": 0.43,
+      "viteza": 0.4,
+      "bucla": false,
+      "repertoriu": [
+        "ariana",
+        "arla"
+      ]
+    },
+    {
+      "id": "vmy2qyikcxh",
+      "nume": "Sword_Regular_B_Rec",
+      "categorie": "gest",
+      "categorieNume": "Gest / expresie",
+      "durataSec": 1.03,
+      "viteza": 1,
+      "bucla": false,
+      "repertoriu": [
+        "nou",
+        "arla",
+        "shirin"
+      ]
+    },
+    {
+      "id": "vmy2qyilae9",
+      "nume": "Sword_Regular_B",
+      "categorie": "gest",
+      "categorieNume": "Gest / expresie",
+      "durataSec": 0.53,
+      "viteza": 0.3,
+      "bucla": false,
+      "repertoriu": [
+        "ariana",
+        "nou",
+        "elara"
+      ]
+    },
+    {
+      "id": "vmy2qyim7dd",
+      "nume": "Sword_Regular_C",
+      "categorie": "gest",
+      "categorieNume": "Gest / expresie",
+      "durataSec": 2,
+      "viteza": 1,
+      "bucla": false,
+      "repertoriu": [
+        "nou",
+        "arla",
+        "shirin"
+      ]
+    },
+    {
+      "id": "vmy2qyin39v",
+      "nume": "Sword_Regular_Combo",
+      "categorie": "gest",
+      "categorieNume": "Gest / expresie",
+      "durataSec": 3,
+      "viteza": 0.7,
+      "bucla": false,
+      "repertoriu": [
+        "ariana",
+        "nou",
+        "arla"
+      ]
+    },
+    {
+      "id": "vmy2qyinjyr",
+      "nume": "TreeChopping_Loop",
+      "categorie": "gest",
+      "categorieNume": "Gest / expresie",
+      "durataSec": 0.97,
+      "viteza": 1,
+      "bucla": false,
+      "repertoriu": [
+        "nou",
+        "mulan",
+        "shirin"
+      ]
+    },
+    {
+      "id": "vmy2qyio1ar",
+      "nume": "Walk_Carry_Loop",
+      "categorie": "gest",
+      "categorieNume": "Gest / expresie",
+      "durataSec": 2,
+      "viteza": 1,
+      "bucla": false,
+      "repertoriu": [
+        "ariana",
+        "nou",
+        "shirin"
+      ]
+    },
+    {
+      "id": "vmy2qyiowlw",
+      "nume": "Yes",
+      "categorie": "gest",
+      "categorieNume": "Gest / expresie",
+      "durataSec": 2.5,
+      "viteza": 1,
+      "bucla": false,
+      "repertoriu": [
+        "nou",
+        "arla",
+        "elara",
+        "mulan"
+      ]
+    },
+    {
+      "id": "vmy2uqqw5o2",
+      "nume": "Run",
+      "categorie": "alergare",
+      "categorieNume": "Alergare",
+      "durataSec": 0.72,
+      "viteza": 1,
+      "bucla": true,
+      "repertoriu": [
+        "*"
+      ]
+    },
+    {
+      "id": "vmy2uqqwxjo",
+      "nume": "SlowRun",
+      "categorie": "mers",
+      "categorieNume": "Mers",
+      "durataSec": 0.98,
+      "viteza": 1,
+      "bucla": true,
+      "repertoriu": [
+        "*"
+      ]
+    },
+    {
+      "id": "vmy2uqqxr3r",
+      "nume": "Walk",
+      "categorie": "mers",
+      "categorieNume": "Mers",
+      "durataSec": 1.2,
+      "viteza": 1,
+      "bucla": true,
+      "repertoriu": [
+        "*"
+      ]
+    },
+    {
+      "id": "vmy3esbimor",
+      "nume": "Coregrafia 1",
+      "categorie": "dans",
+      "categorieNume": "Dans VRMA",
+      "durataSec": 7.2,
+      "viteza": 1,
+      "bucla": false,
+      "repertoriu": [
+        "ariana",
+        "shirin",
+        "elara",
+        "arla",
+        "mulan",
+        "jasmine",
+        "soraya",
+        "gabitza",
+        "nou",
+        "nou_m",
+        "jucausa",
+        "blanda",
+        "serioasa",
+        "timida",
+        "devenire"
+      ]
+    },
+    {
+      "id": "vmy3eubl0v0",
+      "nume": "Coregrafia 1",
+      "categorie": "dans",
+      "categorieNume": "Dans VRMA",
+      "durataSec": 7.2,
+      "viteza": 1,
+      "bucla": false,
+      "repertoriu": [
+        "ariana",
+        "shirin",
+        "elara",
+        "arla",
+        "mulan",
+        "jasmine",
+        "soraya",
+        "gabitza",
+        "nou",
+        "nou_m",
+        "jucausa",
+        "blanda",
+        "serioasa",
+        "timida",
+        "devenire"
+      ]
+    },
+    {
+      "id": "vmy3ezfl23g",
+      "nume": "Coregrafia 2",
+      "categorie": "dans",
+      "categorieNume": "Dans VRMA",
+      "durataSec": 14.46,
+      "viteza": 1,
+      "bucla": false,
+      "repertoriu": [
+        "ariana",
+        "shirin",
+        "elara",
+        "arla",
+        "mulan",
+        "jasmine",
+        "soraya",
+        "gabitza",
+        "nou",
+        "nou_m",
+        "jucausa",
+        "blanda",
+        "serioasa",
+        "timida",
+        "devenire"
+      ]
+    },
+    {
+      "id": "vmy3f0v3j5m",
+      "nume": "Coregrafia 2",
+      "categorie": "dans",
+      "categorieNume": "Dans VRMA",
+      "durataSec": 14.46,
+      "viteza": 1,
+      "bucla": false,
+      "repertoriu": [
+        "*"
+      ]
+    },
+    {
+      "id": "vmy3fbn71rv",
+      "nume": "Coregrafia 3",
+      "categorie": "dans",
+      "categorieNume": "Dans VRMA",
+      "durataSec": 6.74,
+      "viteza": 1,
+      "bucla": false,
+      "repertoriu": [
+        "ariana",
+        "shirin",
+        "elara",
+        "arla",
+        "mulan",
+        "jasmine",
+        "soraya",
+        "gabitza",
+        "nou",
+        "nou_m",
+        "jucausa",
+        "blanda",
+        "serioasa",
+        "timida",
+        "devenire"
+      ]
+    },
+    {
+      "id": "vmy3fcnnffn",
+      "nume": "Coregrafia 3",
+      "categorie": "dans",
+      "categorieNume": "Dans VRMA",
+      "durataSec": 6.74,
+      "viteza": 1,
+      "bucla": false,
+      "repertoriu": [
+        "*"
+      ]
+    }
+  ]
+}
