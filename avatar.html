@@ -6135,6 +6135,21 @@ document.addEventListener("pointerdown",e=>{if(!panel.contains(e.target)&&e.targ
 {const bk=[...document.querySelectorAll("a")].find(a=>a.getAttribute("href")==="index.html");if(bk){bk.textContent="⌂";bk.title="Universul Luminii";bk.style.cssText+=";width:40px;height:40px;display:flex;align-items:center;justify-content:center;padding:0;font-size:22px;right:8px;top:8px"}}
 try{msg("Atinge ☰ pentru setări. Se retrag singure.")}catch(e){}
 })();
+/* ===== VOCE PE TELEFON: deblocare la prima atingere + mesaj dacă nu există voce în română ===== */
+(()=>{
+if(!(window.__pub&&window.__pub.on)||!window.speechSynthesis)return;
+const ss=window.speechSynthesis,_sp=ss.speak.bind(ss);
+ss.speak=function(u){try{if(u&&!u.voice&&!u.lang)u.lang="ro-RO"}catch(e){}return _sp(u)};
+let unlocked=false;
+const unlock=()=>{if(unlocked)return;unlocked=true;
+  try{ss.resume();const u=new SpeechSynthesisUtterance(" ");u.volume=0;u.lang="ro-RO";_sp(u)}catch(e){}
+  try{loadVoices()}catch(e){}
+  const b=document.getElementById("voxb");if(b)b.remove();
+  setTimeout(()=>{try{const ro=ss.getVoices().filter(v=>/^ro/i.test(v.lang));
+    if(!ro.length&&window.__pub.mob)msg("Telefonul nu are voce în română. Pe Android: Setări → Gestionare generală → Text-to-speech → Google → descarcă limba română. Pe iPhone: Setări → Accesibilitate → Conținut vorbit → Voci → Română.")}catch(e){}},1500)};
+["pointerdown","touchend","click","keydown"].forEach(e=>document.addEventListener(e,unlock,{once:true,capture:true,passive:true}));
+if(window.__pub.mob){const b=document.createElement("div");b.id="voxb";b.textContent="🔊 Atinge ecranul pentru a porni vocea";b.style.cssText="position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:9998;background:rgba(20,16,30,.92);color:#f3d9a0;padding:8px 14px;border-radius:99px;font:13px system-ui;border:1px solid rgba(243,217,160,.4);pointer-events:none";document.body.appendChild(b);setTimeout(()=>b.remove(),20000)}
+})();
 /*FRAMES*/
 /* ---- rame colorate pe zone de meniu ---- */
 (()=>{try{const P=$("panel");if(!P)return;
