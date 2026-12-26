@@ -3420,6 +3420,13 @@ const skSoft=(v,lo,hi,m)=>v>hi?hi+m*Math.tanh((v-hi)/m):v<lo?lo-m*Math.tanh((lo-
 function skRoleOf(b){if(S.skmB!==S.B){S.skmB=S.B;S.skm={};const B=S.B||{};for(const n in SKNAMES)if(B[n])S.skm[B[n].uuid]=SKNAMES[n];if(S.armL)S.skm[S.armL.uuid]="uArmL";if(S.armR)S.skm[S.armR.uuid]="uArmR"}return S.skm[b.uuid]}
 function skApply(b,v){const r=skRoleOf(b);if(!r||!SK.on)return v;const L=SKLIM[r],o=v.slice(),ax="xyz";
   for(let i=0;i<3;i++){const lim=L[ax[i]],raw=v[i];o[i]=skSoft(raw,lim[0],lim[1],.2);if((raw>lim[1]+.12||raw<lim[0]-.12)){const k=r+"."+ax[i];SK.warn[k]=(SK.warn[k]||0)+1;if(SK.log.length<400&&(!SK.last[k]||performance.now()-SK.last[k]>1500)){SK.last[k]=performance.now();SK.log.push({t:Math.round(performance.now()),slot:CUR?CUR.cfg.name:"?",style:(typeof styleNow!=="undefined"?styleNow:""),joint:k,raw:+raw.toFixed(2),lim:lim,hold:HOLDP.t<HOLDP.dur?HOLDP.name:""})}}}
+  /* la dans: brațul ridicat nu trece peste cap și nu se răsucește */
+  if(D.k>.15){
+    if(r==="uArmL"||r==="uArmR"){const sd=r==="uArmL"?1:-1,up=sd*o[2];
+      if(up>1.05)o[2]=sd*(1.05+.2*Math.tanh((up-1.05)/.2));
+      if(up>.6){o[1]=Math.max(-.6,Math.min(.6,o[1]));o[0]=Math.max(-1.3,o[0])}}
+    else if(r==="lArmL"||r==="lArmR"){const L1=r==="lArmL",u=L1?S.armL:S.armR,pu=S.skp&&u&&S.skp[u.uuid];
+      if(pu&&(L1?1:-1)*pu[2]>.6)o[1]=L1?Math.max(-1.5,o[1]):Math.min(1.5,o[1])}}
   // limită de viteză unghiulară: fără sărituri bruște de postură
   const pv=S.skp||(S.skp={}),pr=pv[b.uuid],mx=16*Math.max(.008,SK.dt);if(pr){for(let i=0;i<3;i++){const d=o[i]-pr[i];if(Math.abs(d)>mx){o[i]=pr[i]+Math.sign(d)*mx;const k="pose_jump."+r;SK.warn[k]=(SK.warn[k]||0)+1}}}pv[b.uuid]=o.slice();return o}
 function bone(b,rx,ry,rz){if(!b)return;if(S.vrma&&S.vrma.on)return;const a=XT[b.uuid];if(a){rx+=a[0];ry+=a[1];rz+=a[2]}{const o=skApply(b,[rx,ry,rz]);rx=o[0];ry=o[1];rz=o[2]}e.set(rx,ry,rz);q.setFromEuler(e);b.quaternion.copy(S.base[b.uuid]).multiply(q)}
