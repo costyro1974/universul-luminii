@@ -62,7 +62,7 @@ body.ingame #game{display:flex}body.ingame #panel,body.ingame #chat{display:none
 <label><input type="checkbox" id="dance" checked> Dansează pe melodie</label>
 <label>Stil dans <select id="dstyle"><option value="elegant">Elegant</option><option value="persan">Persan / oriental</option><option value="disco">Disco</option><option value="pop">Pop</option><option value="sport">Sport / fitness</option><option value="waltz">Vals</option><option value="tango">Tango</option><option value="funny">Dans comic</option><option value="salsa">Salsa</option><option value="hiphop">Hip-hop</option><option value="balet">Balet</option><option value="swing">Swing</option><option value="kpop">K-pop</option><option value="flamenco">Flamenco</option><option value="hora">Horă românească</option><option value="surpriza" selected>Surpriză (alternează)</option></select></label>
 <label><input type="checkbox" id="faceme"> În timpul dansului stai cu fața spre mine</label>
-<div class="row"><button id="twirlb">🌀 Piruetă</button><button id="dtest">🎧 Test dans</button><button id="dstop">⏹ Oprește dansul</button><button id="neutral">🧍 Poziție neutră</button></div>
+<div class="row"><button id="twirlb">🌀 Piruetă</button><button id="dtest">🎧 Test dans</button><button id="dstop">⏹ Oprește dansul</button><button id="neutral">🧍 Poziție neutră</button></div><label><input type="checkbox" id="feetdbg"> 🦶 Detectează când ambele tălpi sunt în aer</label>
 <label>Balans șolduri stânga–dreapta <input type="range" id="sway2" min="0" max="1.5" step=".05" value="1"></label>
 <label>Intensitate dans <input type="range" id="dgain" min="0" max="2" step=".05" value="1"></label>
 <p class="hint" id="dinfo">Dansul merge pe modele VRM. Ritmul e detectat automat din melodie.</p>
@@ -3217,6 +3217,7 @@ function danceLock(dt,liftL,liftR,th){
   /* băieți: pas lateral cu talpa pe sol, alternativ stânga / dreapta */
   const sl=(CUR&&MALEP(CUR.cfg.persona)&&SP.jmp<.3&&SP.run<.3)?Math.min(1,D.k||0):0,sv=Math.sin((D.phase+(S.phOff||0))*Math.PI/2);
   if(sl>0){B.hips.position.y-=.03*sl*sv*sv;S.root.updateMatrixWorld(true)}
+  const legs=[];
   for(const [k,up,low,foot,lift,o] of [["L",B.leftUpperLeg,B.leftLowerLeg,B.leftFoot,liftL,"R"],["R",B.rightUpperLeg,B.rightLowerLeg,B.rightFoot,liftR,"L"]]){
     const fk=foot.getWorldPosition(new THREE.Vector3());
     let a=D2[k];if(!a){const p=S.fl&&S.fl[k].p;a=D2[k]={pos:p?S.root.localToWorld(p.clone()):fk.clone(),home:S.root.worldToLocal(fk.clone()),t:1,from:null}}
@@ -3228,8 +3229,17 @@ function danceLock(dt,liftL,liftR,th){
     const s1=k==="L"?sv:-sv;
     if(sl>0&&s1>0&&D2[o]){const out=Math.sign(a.home.x-D2[o].home.x)||1,v=.16*sl*s1*s1*out;
       tgt.add(S.root.localToWorld(new THREE.Vector3(v,0,0)).sub(S.root.localToWorld(new THREE.Vector3())));tgt.y=ry+h}
-    legIK(up,low,foot,tgt);
+    legs.push([up,low,foot,tgt]);
   }
+  /* greutate: bazinul coboară cât să ajungă ambele tălpi pe sol, cu genunchii ușor flexați */
+  let drop=0;S.root.updateMatrixWorld(true);
+  for(const [up,low,foot,T] of legs){
+    const h=up.getWorldPosition(new THREE.Vector3()),kn=low.getWorldPosition(new THREE.Vector3()),ft=foot.getWorldPosition(new THREE.Vector3());
+    const R=(h.distanceTo(kn)+kn.distanceTo(ft))*.985,side=Math.hypot(h.x-T.x,h.z-T.z),v=Math.sqrt(Math.max(0,R*R-side*side));
+    drop=Math.max(drop,(h.y-T.y)-v)}
+  drop=Math.min(.12,drop);S.pd=Math.max(drop,(S.pd||0)-dt*.12);
+  B.hips.position.y-=S.pd/(S.root.scale.y||1);
+  for(const [up,low,foot,T] of legs)legIK(up,low,foot,T);
 }
 function danceStep(dt,t,sw){
   const B=S.B||{};
@@ -3385,6 +3395,9 @@ function danceStep(dt,t,sw){
     }
     if(sk<.05&&!J.air){const th=SP.step*K*.3+.02;if(K>.05&&!S.wk&&TW.t>=TW.dur){B.hips.position.y-=.02*Math.min(1,K);danceLock(dt,liftL,liftR,th)}else{S.dl=null;footLock(dt,liftL,liftR,th,K)}}
     else if(S.fl){S.dl=null;S.fl.L.p=S.fl.R.p=null;S.fl.L.w=S.fl.R.w=0;S.fl.L.st=S.fl.R.st=J.air?'AIRBORNE':'PLANTED'}
+    if(sk<.05&&!J.air&&K>.05&&S.footRest!=null){S.root.updateMatrixWorld(true);
+      const low=Math.min(B.leftFoot.getWorldPosition(vtmp).y,B.rightFoot.getWorldPosition(vtmp).y),over=low-(S.footRest+S.root.position.y);
+      if(over>.008)B.hips.position.y-=Math.min(.2,over)/(S.root.scale.y||1)}
   }
   // piruetă ocazională (dacă nu e cerut să stea cu fața)
   if(on&&K>.3){
@@ -6350,6 +6363,19 @@ if(mob){
     ss.resume();ss.speak(u);
     setTimeout(()=>{if(!began)out.textContent=info()+"Vocea nu pornește în acest browser."},4000)};
 }
+})();
+/* ===== DETECTOR: ambele tălpi în aer ===== */
+(()=>{let last=0;
+const tick=now=>{requestAnimationFrame(tick);
+  if(!$("feetdbg")||!$("feetdbg").checked||now-last<1500)return;
+  for(const s of SLOTS){if(s.away||!slotRoot(s))continue;
+    const txt=withSlot(s,()=>{const B=S.B||{};if(!B.leftFoot||!B.rightFoot||S.footRest==null||A.sit>.1)return null;
+      const v=new THREE.Vector3(),floor=S.root.position.y+S.footRest;
+      const up=Math.min(B.leftFoot.getWorldPosition(v).y,B.rightFoot.getWorldPosition(v).y)-floor;
+      if(up<.03)return null;
+      return s.cfg.name+" · stil: "+styleName(D.phase+(S.phOff||0))+" · "+Math.round(up*100)+" cm · săritură: "+(S.jmp&&S.jmp.air?"da":"nu")+" · mers: "+(S.wk?"da":"nu")+" · piruetă: "+(TW.t<TW.dur?"da":"nu")});
+    if(txt){last=now;msg("🦶 "+txt);break}}};
+requestAnimationFrame(tick);
 })();
 /*FRAMES*/
 /* ---- rame colorate pe zone de meniu ---- */
