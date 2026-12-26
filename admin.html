@@ -108,6 +108,16 @@ ol{margin:6px 0 0 20px;color:var(--mute);font-size:14px}
   <div id="vList" class="m"></div>
 </section>
 <section>
+  <h2 style="margin-top:0">Dansuri VRMA (.vrma) pentru pagina Avatar</h2>
+  <p class="m">1) În aplicația ta locală: Manager de animații → <b>📤 Exportă lista VRMA pentru site</b> (se salvează <b>vrma.json</b>, cu categoria și personajele atribuite). 2) Aici alegi fișierele <b>.vrma</b> și <b>vrma.json</b> și le încarci. Se urcă în <b>vrma/</b>, cu numele lor original. Maxim 95 MB pe fișier.</p>
+  <form id="af">
+    <label>Fișiere .vrma (poți alege mai multe)<input type="file" id="aFile" multiple accept=".vrma,.glb"></label>
+    <label>vrma.json (exportat din aplicație)<input type="file" id="aJson" accept=".json,application/json"></label>
+    <button class="pri" type="submit">Încarcă dansurile</button>
+    <div class="st" id="aSt"></div><div class="err" id="aErr"></div>
+  </form>
+</section>
+<section>
   <h2 style="margin-top:0">3. Ce e pe site</h2>
   <p class="m">Editezi nume și descrieri, schimbi ordinea sau ștergi.</p>
   <div id="list"></div>
@@ -337,6 +347,28 @@ $("vf").onsubmit=function(e){
     return vmPut(f).then(function(){ok++}).catch(function(e){fails.push(f.name+" — "+e.message)}).then(next);
   }
   next();
+};
+
+/* ---- Dansuri VRMA -> vrma/ + vrma/vrma.json ---- */
+function vaPut(path,f,isJson){
+  return gh("/repos/"+S.repo+"/contents/"+enc(path)+"?ref="+encodeURIComponent(S.branch)).then(function(r){return r.sha},function(e){if(e.status===404)return null;throw e}).then(function(sha){
+    return fileB64(f).then(function(b){var body={message:"Încărcat: "+path,content:b,branch:S.branch};if(sha)body.sha=sha;return gh("/repos/"+S.repo+"/contents/"+enc(path),{method:"PUT",body:body})})});
+}
+$("af").onsubmit=function(e){
+  e.preventDefault();$("aErr").textContent="";
+  var files=[].slice.call($("aFile").files).filter(function(f){return /\.(vrma|glb)$/i.test(f.name)}),js=$("aJson").files[0];
+  if(!files.length&&!js){$("aErr").textContent="Alege fișierele .vrma și/sau vrma.json";return}
+  var q=files.map(function(f){return{path:"vrma/"+f.name,f:f}});if(js)q.push({path:"vrma/vrma.json",f:js});
+  var i=0,ok=0,fails=[];
+  function next(){
+    if(i>=q.length){$("aSt").textContent=ok?("Gata: "+ok+" fișier(e) urcate. Apar pe site în cam un minut."):"";$("aErr").textContent=fails.join(" · ");if(ok){$("aFile").value="";$("aJson").value=""}return}
+    var x=q[i++];
+    if(x.f.size>95*1048576){fails.push(x.f.name+" — peste 95 MB");return next()}
+    if(x.path==="vrma/vrma.json"){try{}catch(e){}}
+    $("aSt").textContent="Se încarcă "+x.f.name+" ("+i+"/"+q.length+")…";
+    return vaPut(x.path,x.f).then(function(){ok++}).catch(function(er){fails.push(x.f.name+" — "+er.message)}).then(next);
+  }
+  if(js){var rd=new FileReader();rd.onload=function(){try{var j=JSON.parse(rd.result);if(!j.items||!j.items.length)throw 0;next()}catch(er){$("aErr").textContent="vrma.json nu pare valid (lipsește lista de animații)."}};rd.readAsText(js)}else next();
 };
 })();
 </script>

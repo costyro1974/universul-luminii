@@ -6081,6 +6081,26 @@ setInterval(()=>{try{if(document.hidden||VIEW!=="hall")return;const L=ONS().filt
     else cr.set(s,0)})}catch(e){}},1000);
 })();
 
+/* ===== DANSURI VRMA PE SITE: vrma/vrma.json + vrma/*.vrma; export din aplicația locală ===== */
+(()=>{
+const pubOn=window.__pub&&window.__pub.on;
+/* buton de export (în Managerul de animații, vizibil în varianta locală) */
+try{const pv=$("vprev");if(pv&&!$("vexp")){const row=document.createElement("div");row.className="row";row.innerHTML='<button id="vexp">📤 Exportă lista VRMA pentru site (vrma.json)</button>';pv.parentNode.parentNode.insertBefore(row,pv.parentNode.nextSibling);
+  $("vexp").onclick=()=>{const items=VRMA.lib.filter(i=>!String(i.id).startsWith("site:")||true).map(i=>({file:i.name+".vrma",name:i.name,cat:i.cat,assign:i.assign,loop:i.loop!==false,speed:i.speed||1}));
+    const b=new Blob([JSON.stringify({items},null,1)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="vrma.json";document.body.appendChild(a);a.click();a.remove();
+    msg("vrma.json salvat ("+items.length+" animații). Urcă-l din admin, împreună cu fișierele .vrma.")}}}catch(e){}
+if(!pubOn)return;
+const base=location.pathname.replace(/[^/]*$/,"")+"vrma/";
+async function loadSite(){
+  let man;try{const r=await fetch(base+"vrma.json",{cache:"no-cache"});if(!r.ok)return;man=await r.json()}catch(e){return}
+  const L=(man&&man.items)||[];let n=0;
+  for(const o of L){if(VRMA.lib.some(x=>x.id==="site:"+o.file))continue;
+    try{const r=await fetch(base+encodeURI(o.file));if(!r.ok)continue;const buf=await r.arrayBuffer();
+      await vrmaParse({id:"site:"+o.file,name:o.name||o.file.replace(/\.vrma$/i,""),cat:o.cat||"dans",buf,assign:o.assign||[],loop:o.loop!==false,speed:o.speed||1,v2:1});n++}catch(e){console.warn("vrma",o.file,e)}}
+  if(n){try{vrmaUI()}catch(e){}}
+}
+setTimeout(()=>loadSite().catch(e=>console.warn("vrma site",e)),5000);
+})();
 /*FRAMES*/
 /* ---- rame colorate pe zone de meniu ---- */
 (()=>{try{const P=$("panel");if(!P)return;
