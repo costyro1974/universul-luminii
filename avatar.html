@@ -2136,6 +2136,36 @@ function gestureStep(dt,t){
 }
 /* poze ținute (comenzi avatar): straturi aditive cu fade in/out */
 const HOLDP={name:"",t:99,dur:3,mouth:0};
+/* mâinile ajung în puncte calculate pe corp (cinematică inversă pe două oase) */
+function ikArm(U,Lw,H,T,pole,w){const V=()=>new THREE.Vector3(),pos=b=>b.getWorldPosition(V());
+  U.updateWorldMatrix(true,true);const s=pos(U),a=pos(Lw).distanceTo(s),b=pos(H).distanceTo(pos(Lw));if(!a||!b)return;
+  const dv=T.clone().sub(s),d=Math.max(Math.abs(a-b)+1e-4,Math.min(a+b-1e-4,dv.length()));dv.normalize();
+  const p=pole.clone().addScaledVector(dv,-pole.dot(dv)).normalize(),c=(a*a+d*d-b*b)/(2*a*d);
+  const elbow=s.clone().addScaledVector(dv,a*c).addScaledVector(p,a*Math.sqrt(Math.max(0,1-c*c)));
+  const aim=(bone,child,to)=>{bone.updateWorldMatrix(true,true);const o=pos(bone),from=pos(child).sub(o).normalize(),dir=to.clone().sub(o).normalize();
+    const delta=new THREE.Quaternion().setFromUnitVectors(from,dir),wq=bone.getWorldQuaternion(new THREE.Quaternion()),pq=bone.parent.getWorldQuaternion(new THREE.Quaternion());
+    bone.quaternion.slerp(pq.invert().multiply(delta.multiply(wq)),w);bone.updateWorldMatrix(false,true)};
+  aim(U,Lw,elbow);aim(Lw,H,s.clone().addScaledVector(dv,d))}
+/* gesturi automate când nu se dansează */
+function autoHands(){if(!S.vrm||!CUR)return;const now=Date.now(),later=()=>now+15000+Math.random()*30000;
+  const dancing=$("dance").checked&&(musicOn||micOn||D.demo)&&!D.stopped;
+  const busy=!$("idlebeh").checked||dancing||HOLDP.t<HOLDP.dur||S.wk||(S.vrma&&S.vrma.on)||CUR.away||CUR.painting||A.sit>.05||A.sleep||A.mode==="sleep"||A.wave>.05||A.stretch>.05;
+  if(busy||!S.gNext){S.gNext=later();return}
+  if(now<S.gNext)return;S.gNext=later();
+  const c=["hips","cross","hback","think"].filter(x=>x!==S.gLast);S.gLast=c[Math.floor(Math.random()*c.length)];pose(S.gLast,4+Math.random()*3)}
+function handIK(){autoHands();const n=HOLDP.name;if(!(HOLDP.t<HOLDP.dur)||!(n==="hips"||n==="cross"||n==="hback"||n==="think")||!S.vrm||(S.vrma&&S.vrma.on))return;
+  const g=k=>S.vrm.humanoid.getNormalizedBoneNode(k),pos=b=>b.getWorldPosition(new THREE.Vector3());
+  const hips=g("hips"),head=g("head"),uL=g("leftUpperArm"),uR=g("rightUpperArm");if(!hips||!head||!uL||!uR)return;hips.updateWorldMatrix(true,true);
+  const w=Math.max(0,Math.min(1,HOLDP.t*4,(HOLDP.dur-HOLDP.t)*3)),h=pos(hips),hd=pos(head),pl=pos(uL),pr=pos(uR),sw=pl.distanceTo(pr);
+  const lat=pl.clone().sub(pr).normalize(),up=hd.clone().sub(h).normalize(),fwd=new THREE.Vector3().crossVectors(lat,up).normalize(),mid=pl.clone().add(pr).multiplyScalar(.5);
+  const at=(o,x,y,z)=>o.clone().addScaledVector(lat,x*sw).addScaledVector(up,y*sw).addScaledVector(fwd,z*sw),dir=(x,y,z)=>at(new THREE.Vector3(),x,y,z);
+  for(const [side,k] of [["left",1],["right",-1]]){const U=g(side+"UpperArm"),Lw=g(side+"LowerArm"),H=g(side+"Hand");if(!U||!Lw||!H)continue;let T,P;
+    if(n==="hips"){T=at(h,.55*k,.2,.05);P=dir(k,0,-.3)}
+    else if(n==="cross"){T=at(mid,-.3*k,k>0?-.75:-.85,k>0?.7:.55);P=dir(k,-.8,0)}
+    else if(n==="hback"){T=at(h,.08*k,.2,-.55);P=dir(k,0,-.3)}
+    else if(k<0){T=at(hd,-.05,-.15,.5);P=dir(-.3,-1,.5)}
+    else{T=at(mid,-.35,-.85,.55);P=dir(1,-.6,0)}
+    ikArm(U,Lw,H,T,P,w)}}
 function holdStep(dt,t){
   const H0=HOLDP;if(H0.t>=H0.dur){H0.mouth=0;return}H0.t+=dt;const x=H0.t/H0.dur,e=Math.max(0,Math.min(1,H0.t*4,(H0.dur-H0.t)*3)),B=S.B||{};
   const L=S.armL,R=S.armR,LL=B.leftLowerArm,RL=B.rightLowerArm;H0.mouth=0;
@@ -5917,6 +5947,30 @@ function sendToRoom(s,id){
   else{roomPlace(s,id);roomLog(id,[s],s.cfg.name+" a fost trimis(ă) în "+ROOMS[id].n);roomSync()}
   roomUI()}
 window.__sendRoom=sendToRoom;window.__errand=(s,k)=>errand(s,k);
+const rotSeen=[];
+async function swapIn(off,old){let c=off.filter(f=>!rotSeen.includes(f));if(!c.length){rotSeen.length=0;c=off}
+  const file=c[Math.floor(Math.random()*c.length)],oldModel=old.cfg.model;rotSeen.push(file);
+  const root=withSlot(old,()=>S.root);removeSlot(old);
+  if(root)root.traverse(o=>{[].concat(o.material||[]).forEach(m=>{Object.values(m).forEach(v=>{if(v&&v.isTexture)v.dispose()});m.dispose()})});
+  let n=null;try{n=await addSlot({model:file,room:"hall"})}catch(e){}
+  if(!n){try{await addSlot({model:oldModel,room:"hall"})}catch(e){}return}
+  if(roomOf(n)!=="hall")sendToRoom(n,"hall")}
+/* telefon: de regulă un singur personaj, rar doi (pentru 1-2 minute) */
+const PHONE=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
+const dropSlot=x=>{const root=withSlot(x,()=>S.root);removeSlot(x);
+  if(root)root.traverse(o=>{[].concat(o.material||[]).forEach(m=>{Object.values(m).forEach(v=>{if(v&&v.isTexture)v.dispose()});m.dispose()})})};
+async function phoneRot(){
+  if(SLOTS.length>1){while(SLOTS.length>1){const c=SLOTS.filter(x=>!x.painting&&!x.leaving);if(!c.length)break;dropSlot(c[Math.floor(Math.random()*c.length)])}
+    const one=SLOTS[0];if(roomOf(one)!=="hall"||one.away){one.forced=false;sendToRoom(one,"hall")}return (2+Math.random()*4)*60000}
+  const lib=[...$("lib").options].map(o=>o.value),off=(window.__man||[]).map(m=>m.file).filter(f=>lib.includes(f)&&!SLOTS.some(x=>x.cfg.model===f));
+  if(!off.length)return 60000;
+  let c=off.filter(f=>!rotSeen.includes(f));if(!c.length){rotSeen.length=0;c=off}
+  const file=c[Math.floor(Math.random()*c.length)],old=SLOTS[0],pair=Math.random()<.12;
+  const n=await addSlot({model:file,room:"hall"});if(!n)return 60000;rotSeen.push(file);
+  if(roomOf(n)!=="hall")sendToRoom(n,"hall");
+  if(pair)return (1+Math.random())*60000;
+  if(old!==n&&SLOTS.includes(old))dropSlot(old);
+  return (2+Math.random()*4)*60000}
 /* rotație aleatorie în sala mare, la fiecare 2–6 minute */
 (function rot(ms){setTimeout(()=>{let next=30000;try{
   if(VIEW==="hall"&&!document.hidden&&!reading&&!speaking&&!(vidOn&&!vid.paused)){
@@ -5924,11 +5978,15 @@ window.__sendRoom=sendToRoom;window.__errand=(s,k)=>errand(s,k);
     const hall=SLOTS.filter(s=>roomOf(s)==="hall"&&!s.away&&free(s)),out=SLOTS.filter(s=>roomOf(s)!=="hall"&&free(s));
     const go=x=>{if(!x||!SLOTS.includes(x)||ONS().length<2)return;const r=Object.keys(ROOMS).filter(k=>k!=="hall"&&!roomFull(k));if(r.length){sendToRoom(x,pk(r));x.forced=false}};
     const come=x=>{if(x&&SLOTS.includes(x))sendToRoom(x,"hall")};
+    if(PHONE){phoneRot().then(rot,()=>rot(60000));return}
     const inS=pk(out),outS=pk(hall);
-    if(inS&&roomWho("hall").length<ROOMS.hall.cap){come(inS);setTimeout(()=>go(outS),9000)}
+    /* pe telefon: un personaj neîncărcat ia locul unuia de pe scenă, pe rând */
+    const lib=[...$("lib").options].map(o=>o.value),off=(window.__man||[]).map(m=>m.file).filter(f=>lib.includes(f)&&!SLOTS.some(x=>x.cfg.model===f));
+    if(off.length&&hall.length&&SLOTS.length>=2){swapIn(off,pk(hall))}
+    else if(inS&&roomWho("hall").length<ROOMS.hall.cap){come(inS);setTimeout(()=>go(outS),9000)}
     else{go(outS);if(inS)setTimeout(()=>come(inS),9000)}
     next=(2+Math.random()*4)*60000}
-  }catch(e){console.warn("rotatie",e)}rot(next)},ms)})((2+Math.random()*4)*60000);
+  }catch(e){console.warn("rotatie",e)}rot(next)},ms)})(PHONE?45000:(2+Math.random()*4)*60000);
 const _rg=roomGather;roomGather=function(){SLOTS.forEach(s=>{s.forced=false});window.__usrRet=true;try{return _rg.apply(this,arguments)}finally{window.__usrRet=false}};
 let rcDown=null;const cv=renderer.domElement;
 cv.addEventListener("pointerdown",e=>{if(e.button===2)rcDown={x:e.clientX,y:e.clientY}},true);
@@ -6143,10 +6201,10 @@ const base=(location.pathname.replace(/[^/]*$/,""))+"models/";
 async function fetchModel(file){const r=await fetch(base+encodeURI(file));if(!r.ok)throw new Error(r.status);return await r.arrayBuffer()}
 async function loadCast(){
   let man;try{const r=await fetch(base+"models.json",{cache:"no-cache"});if(!r.ok)return;man=await r.json()}catch(e){return}
-  const list=(man&&man.models)||[];if(!list.length)return;
+  const list=(man&&man.models)||[];if(!list.length)return;window.__man=list;
   const have=()=>new Set([...$("lib").options].map(o=>o.value));
   const first=!localStorage.getItem("av3d:pubinit:v1");
-  const defs=list.filter(m=>m.default!==false).slice(0,MOB?2:5),rest=list.filter(m=>!defs.includes(m));
+  const defs=list.filter(m=>m.default!==false).slice(0,MOB?1:5),rest=list.filter(m=>!defs.includes(m));
   for(const m of (first?defs:[])){
     if(!have().has(m.file)){try{msg("Se încarcă "+m.file.replace(/\.vrm$/i,"")+"…");await saveModel(m.file,await fetchModel(m.file));await new Promise(r=>setTimeout(r,400))}catch(e){msg("Nu am putut descărca "+m.file);continue}}
     if(!SLOTS.some(s=>s.cfg.model===m.file))await addSlot({model:m.file,room:m.room})}
@@ -6311,6 +6369,7 @@ function avatarFrame(dt,t){
   REACT.t+=dt;const rp=REACT.t<REACT.dur?REACT.t/REACT.dur:1,re=Math.sin(rp*Math.PI)*(1-rp*.3);let ex=0,ey=0,ez=0;if(REACT.t<REACT.dur){if(REACT.kind==='nod')ex=.22*re;else if(REACT.kind==='flinch'){ex=-.18*re;ez=.12*Math.sin(rp*Math.PI*2)}else if(REACT.kind==='shake')ey=.35*Math.sin(rp*Math.PI*6)*(1-rp)}
   const hb=(S.dk||0);bone(S.head,rX*.6+hb*.1*Math.sin(D.phase*Math.PI*2)+ex+A.sleep*.35,rY*.6+hb*.1*Math.sin(D.phase*Math.PI)+ey+A.look*.55*Math.sin(t*.9)+A.wave*.12*Math.sin(t*1.5),ez+A.sleep*.25);bone(S.neck,rX*.4,rY*.4,hb*.05*Math.sin(D.phase*Math.PI));
   bone(S.spine,.012*sw*Math.sin(t*1.7),rY*.1,0);danceStep(dt,t,sw);
+  handIK();
   if(S.vrm)S.vrm.update(dt);
   if(S.root&&A.sit>.95&&S.kUser==null&&!(S.jmp&&S.jmp.air)&&((S._kf=(S._kf||0)+1)%24===0)){
     let mn=9;const v=new THREE.Vector3();S.root.traverse(m=>{if(m.isSkinnedMesh&&m.getVertexPosition){m.skeleton.update();const n=m.geometry.attributes.position.count;for(let i=0;i<n;i+=2){m.getVertexPosition(i,v);v.applyMatrix4(m.matrixWorld);if(v.y<mn)mn=v.y}}});
