@@ -2405,7 +2405,12 @@ $("chat").addEventListener("submit",e=>{e.preventDefault();const v=$("chatin").v
 $("chatin").addEventListener("keydown",e=>e.stopPropagation());
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(!SR)$("chatmic").style.display="none";
-else $("chatmic").onclick=()=>{const r=new SR();r.lang="ro-RO";r.interimResults=false;r.onresult=ev=>{$("chatin").value=ev.results[0][0].transcript;$("chat").requestSubmit()};r.onerror=()=>msg("Microfonul nu a pornit.");r.start();msg("Ascult... vorbește.")};
+else{let cur=null;$("chatmic").onclick=()=>{if(cur){cur.abort();cur=null}try{stopSpeech()}catch(e){}
+  const r=new SR();cur=r;let got=false,err="";r.lang="ro-RO";r.interimResults=false;
+  r.onresult=ev=>{got=true;$("chatin").value=ev.results[0][0].transcript;$("chat").requestSubmit()};
+  r.onerror=ev=>{err=ev.error||"necunoscut"};
+  r.onend=()=>{if(cur!==r)return;cur=null;if(got)return;const M={"not-allowed":"Microfonul e blocat: permite-l din setările browserului.","service-not-allowed":"Browserul nu permite recunoașterea vocală. Încearcă în Chrome sau Safari.","network":"Recunoașterea vocală are nevoie de internet.","audio-capture":"Nu găsesc microfonul (poate îl folosește altă aplicație).","language-not-supported":"Telefonul nu are recunoaștere în română."};msg(M[err]||"Nu am auzit nimic. Apasă din nou și vorbește.")};
+  try{r.start();msg("Ascult... vorbește.")}catch(e){cur=null;msg("Microfonul nu a pornit: "+e.message)}}}
 
 
 
@@ -5632,7 +5637,7 @@ async function whLoad(){
     msg("Whisper: se încarcă motorul… (prima dată descarcă modelul, apoi rămâne în cache)");
     const T=await import(/* @vite-ignore */WH.lib);
     if(WH.localOnly){T.env.allowRemoteModels=false;T.env.allowLocalModels=true;T.env.localModelPath="./models/"}
-    const dev=(navigator.gpu)?"webgpu":"wasm";
+    const dev=(navigator.gpu&&!/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent))?"webgpu":"wasm";
     WH.pipe=await T.pipeline("automatic-speech-recognition",WH.model,{device:dev,dtype:dev==="webgpu"?undefined:"q8",progress_callback:p=>{if(p&&p.status==="progress"&&p.total)setWhSt("Whisper: descărcare "+Math.round(p.loaded/p.total*100)+"%")}});
     setWhSt("Whisper pregătit ("+WH.model.split("/")[1]+", "+dev+")");return WH.pipe}
   catch(e){WH.pipe=null;setWhSt("Whisper indisponibil: "+(e&&e.message||e).toString().slice(0,120)+" — microfonul clasic rămâne activ.");throw e}
@@ -5642,16 +5647,20 @@ async function whTranscribe(f32){const P=await whLoad();if(WH.engine)return WH.e
 function whResample(buf,sr){if(sr===16e3)return buf;const r=sr/16e3,n=Math.floor(buf.length/r),o=new Float32Array(n);for(let i=0;i<n;i++){let a=Math.floor(i*r),b=Math.min(buf.length,Math.floor((i+1)*r)),s=0;for(let k=a;k<b;k++)s+=buf[k];o[i]=s/Math.max(1,b-a)}return o}
 /* înregistrare cu detectare simplă a vorbirii (energie), oprire la pauză */
 function whRecord(opt){opt=opt||{};return new Promise(async(res,rej)=>{
-  let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}catch(e){return rej(new Error("microfon blocat sau indisponibil"))}
-  const AC=new(window.AudioContext||window.webkitAudioContext)(),src=AC.createMediaStreamSource(stream),sp=AC.createScriptProcessor(4096,1,1),chunks=[];
-  let speech=false,lastV=0,t0=performance.now();const THR=opt.thr||.015,SIL=opt.sil||1300,MAX=opt.max||25000,WAIT=opt.wait||9000;
-  const done=r=>{try{sp.disconnect();src.disconnect();stream.getTracks().forEach(t=>t.stop());AC.close()}catch(e){}WH.rec=false;r?res(r):rej(new Error("nu s-a auzit vorbire"))};
+  const AC=new(window.AudioContext||window.webkitAudioContext)();AC.resume().catch(()=>{});
+  let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}catch(e){AC.close();return rej(new Error("microfon blocat sau indisponibil"))}
+  try{await AC.resume()}catch(e){}
+  const src=AC.createMediaStreamSource(stream),sp=AC.createScriptProcessor(4096,1,1),chunks=[];
+  let speech=false,lastV=0,t0=performance.now();const THR=opt.thr||.008,SIL=opt.sil||1300,MAX=opt.max||25000,WAIT=opt.wait||9000;
+  let over=false,guard=0;const done=r=>{if(over)return;over=true;clearTimeout(guard);try{sp.disconnect();src.disconnect();stream.getTracks().forEach(t=>t.stop());AC.close()}catch(e){}WH.rec=false;r?res(r):rej(new Error("nu s-a auzit vorbire"))};
   sp.onaudioprocess=ev=>{const d=ev.inputBuffer.getChannelData(0);chunks.push(new Float32Array(d));let s=0;for(let i=0;i<d.length;i++)s+=d[i]*d[i];const rms=Math.sqrt(s/d.length),now=performance.now();
     if(typeof speaking!=="undefined"&&speaking){chunks.length=0;t0=now;return} // nu înregistra vocea personajelor
     if(rms>THR){speech=true;lastV=now}
     if(speech&&now-lastV>SIL||now-t0>MAX||(!speech&&now-t0>WAIT)){const tot=chunks.reduce((a,c)=>a+c.length,0),all=new Float32Array(tot);let o=0;chunks.forEach(c=>{all.set(c,o);o+=c.length});done(speech?{pcm:whResample(all,AC.sampleRate),secs:tot/AC.sampleRate}:null)}};
-  src.connect(sp);sp.connect(AC.destination);WH.rec=true})}
+  src.connect(sp);sp.connect(AC.destination);WH.rec=true;
+  guard=setTimeout(()=>done(null),MAX+WAIT)})}
 async function whListen(){if(WH.rec){return}
+  try{stopSpeech()}catch(e){}
   const b=$("whmic");b.textContent="🔴 Ascult…";
   try{const r=await whRecord();b.textContent="⏳ Transcriu…";const t0=performance.now();const txt=await whTranscribe(r.pcm);
     const ms=Math.round(performance.now()-t0);if(!txt){setWhSt("Nu am înțeles nimic ("+r.secs.toFixed(1)+" s audio).");return}
