@@ -6059,6 +6059,8 @@ async function loadCast(){
   for(const m of (first?rest:list)){if(have().has(m.file))continue;try{await saveModel(m.file,await fetchModel(m.file));await new Promise(r=>setTimeout(r,400))}catch(e){}}
 }
 setTimeout(()=>loadCast().catch(e=>console.warn("loadCast",e)),3000);
+/* ---- înapoi la site ---- */
+{const a=document.createElement("a");a.href="index.html";a.textContent="← Universul Luminii";a.style.cssText="position:fixed;left:10px;bottom:10px;z-index:9999;background:rgba(20,16,30,.85);color:#f3d9a0;padding:6px 12px;border-radius:10px;font:13px system-ui;text-decoration:none;border:1px solid rgba(243,217,160,.35)";document.body.appendChild(a)}
 /* ---- notă PC ---- */
 if(matchMedia("(pointer:coarse)").matches||innerWidth<900){const n=document.createElement("div");n.style.cssText="position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:rgba(20,16,30,.95);color:#fff;padding:10px 14px;border-radius:10px;font:13px system-ui;text-align:center";n.innerHTML="Această pagină este făcută pentru calculator (PC). Pe telefon poate merge greu. <button style='margin-left:8px'>OK</button>";n.querySelector("button").onclick=()=>n.remove();document.body.appendChild(n)}
 })();
