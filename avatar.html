@@ -2403,14 +2403,19 @@ function convContinue(t,raw){
 
 $("chat").addEventListener("submit",e=>{e.preventDefault();const v=$("chatin").value.trim();if(!v)return;$("chatin").value="";const y=$("you");y.textContent="Tu: "+v;clearTimeout(y._t);y._t=setTimeout(()=>y.textContent="",5000);moodEv("chat",.1);try{runCommand(v)}catch(err){say("Ups, am încurcat ceva: "+err.message)}});
 $("chatin").addEventListener("keydown",e=>e.stopPropagation());
+/* muzica și filmul pe mut cât ascultăm + 2,5 s */
+let mqT=0,mqPrev=null;function micQuiet(on){clearTimeout(mqT);
+  if(on){if(!mqPrev)mqPrev=[player.muted,vid.muted];player.muted=true;vid.muted=true}
+  else mqT=setTimeout(()=>{if(mqPrev){player.muted=mqPrev[0];vid.muted=mqPrev[1];mqPrev=null}},2500)}
+const CMD_RX=/dans|piruet|stai|ridic|a[sș]az|muzic|film|cite[sș]t|opre[sș]t|porne[sș]t|pauz|salut|cânt|picteaz|sport|zâmbe|fa[tț]a|spate|vino|pleac/i;
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(!SR)$("chatmic").style.display="none";
 else{let cur=null;$("chatmic").onclick=()=>{if(cur){cur.abort();cur=null}try{stopSpeech()}catch(e){}
-  const r=new SR();cur=r;let got=false,err="";r.lang="ro-RO";r.interimResults=false;
-  r.onresult=ev=>{got=true;$("chatin").value=ev.results[0][0].transcript;$("chat").requestSubmit()};
+  const r=new SR();cur=r;let got=false,err="";r.lang="ro-RO";r.interimResults=false;r.maxAlternatives=5;
+  r.onresult=ev=>{got=true;const alt=Array.from(ev.results[0],a=>a.transcript);$("chatin").value=alt.find(a=>CMD_RX.test(a))||alt[0];$("chat").requestSubmit()};
   r.onerror=ev=>{err=ev.error||"necunoscut"};
-  r.onend=()=>{if(cur!==r)return;cur=null;if(got)return;const M={"not-allowed":"Microfonul e blocat: permite-l din setările browserului.","service-not-allowed":"Browserul nu permite recunoașterea vocală. Încearcă în Chrome sau Safari.","network":"Recunoașterea vocală are nevoie de internet.","audio-capture":"Nu găsesc microfonul (poate îl folosește altă aplicație).","language-not-supported":"Telefonul nu are recunoaștere în română."};msg(M[err]||"Nu am auzit nimic. Apasă din nou și vorbește.")};
-  try{r.start();msg("Ascult... vorbește.")}catch(e){cur=null;msg("Microfonul nu a pornit: "+e.message)}}}
+  r.onend=()=>{if(cur!==r)return;cur=null;micQuiet(false);if(got)return;const M={"not-allowed":"Microfonul e blocat: permite-l din setările browserului.","service-not-allowed":"Browserul nu permite recunoașterea vocală. Încearcă în Chrome sau Safari.","network":"Recunoașterea vocală are nevoie de internet.","audio-capture":"Nu găsesc microfonul (poate îl folosește altă aplicație).","language-not-supported":"Telefonul nu are recunoaștere în română."};msg(M[err]||"Nu am auzit nimic. Apasă din nou și vorbește.")};
+  try{micQuiet(true);r.start();msg("Ascult... vorbește.")}catch(e){cur=null;micQuiet(false);msg("Microfonul nu a pornit: "+e.message)}}}
 
 
 
@@ -5661,12 +5666,12 @@ function whRecord(opt){opt=opt||{};return new Promise(async(res,rej)=>{
   guard=setTimeout(()=>done(null),MAX+WAIT)})}
 async function whListen(){if(WH.rec){return}
   try{stopSpeech()}catch(e){}
-  const b=$("whmic");b.textContent="🔴 Ascult…";
-  try{const r=await whRecord();b.textContent="⏳ Transcriu…";const t0=performance.now();const txt=await whTranscribe(r.pcm);
+  const b=$("whmic");b.textContent="🔴 Ascult…";micQuiet(true);
+  try{const r=await whRecord();micQuiet(false);b.textContent="⏳ Transcriu…";const t0=performance.now();const txt=await whTranscribe(r.pcm);
     const ms=Math.round(performance.now()-t0);if(!txt){setWhSt("Nu am înțeles nimic ("+r.secs.toFixed(1)+" s audio).");return}
     $("chatin").value=txt;setWhSt("Whisper ("+ms+" ms): «"+txt.slice(0,60)+"»");$("chat").requestSubmit()}
   catch(e){setWhSt("Whisper: "+(e&&e.message||e))}
-  finally{b.textContent="🎙 Whisper"}}
+  finally{micQuiet(false);b.textContent="🎙 Whisper"}}
 (function(){const cm=$("chatmic");if(!cm||!cm.parentNode)return;const b=document.createElement("button");b.id="whmic";b.type="button";b.textContent="🎙 Whisper";b.title="Recunoaștere vocală locală (Whisper) – opțională";b.className=cm.className;b.onclick=whListen;cm.parentNode.insertBefore(b,cm.nextSibling);
   const h=document.createElement("div");h.className="fr";h.id="whpan";
   h.innerHTML='<h2>Whisper local (voce → text)</h2><div class="hint">Separat de microfonul clasic. Prima utilizare descarcă modelul (o singură dată, apoi merge din cache). Fără servicii cu plată. Nu înregistrează cât vorbesc personajele.</div>'
@@ -5880,6 +5885,18 @@ function sendToRoom(s,id){
   else{roomPlace(s,id);roomLog(id,[s],s.cfg.name+" a fost trimis(ă) în "+ROOMS[id].n);roomSync()}
   roomUI()}
 window.__sendRoom=sendToRoom;window.__errand=(s,k)=>errand(s,k);
+/* rotație aleatorie în sala mare, la fiecare 2–6 minute */
+(function rot(ms){setTimeout(()=>{let next=30000;try{
+  if(VIEW==="hall"&&!document.hidden&&!reading&&!speaking&&!(vidOn&&!vid.paused)){
+    const pk=a=>a[Math.floor(Math.random()*a.length)],free=s=>!s.forced&&!s.leaving&&!s.painting&&!s.errand;
+    const hall=SLOTS.filter(s=>roomOf(s)==="hall"&&!s.away&&free(s)),out=SLOTS.filter(s=>roomOf(s)!=="hall"&&free(s));
+    const go=x=>{if(!x||!SLOTS.includes(x)||ONS().length<2)return;const r=Object.keys(ROOMS).filter(k=>k!=="hall"&&!roomFull(k));if(r.length){sendToRoom(x,pk(r));x.forced=false}};
+    const come=x=>{if(x&&SLOTS.includes(x))sendToRoom(x,"hall")};
+    const inS=pk(out),outS=pk(hall);
+    if(inS&&roomWho("hall").length<ROOMS.hall.cap){come(inS);setTimeout(()=>go(outS),9000)}
+    else{go(outS);if(inS)setTimeout(()=>come(inS),9000)}
+    next=(2+Math.random()*4)*60000}
+  }catch(e){console.warn("rotatie",e)}rot(next)},ms)})((2+Math.random()*4)*60000);
 const _rg=roomGather;roomGather=function(){SLOTS.forEach(s=>{s.forced=false});window.__usrRet=true;try{return _rg.apply(this,arguments)}finally{window.__usrRet=false}};
 let rcDown=null;const cv=renderer.domElement;
 cv.addEventListener("pointerdown",e=>{if(e.button===2)rcDown={x:e.clientX,y:e.clientY}},true);
