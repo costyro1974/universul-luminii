@@ -97,6 +97,17 @@ ol{margin:6px 0 0 20px;color:var(--mute);font-size:14px}
   </form>
 </section>
 <section>
+  <h2 style="margin-top:0">Personaje 3D (.vrm) pentru pagina Avatar</h2>
+  <p class="m">Fișierele se urcă în <b>models/</b> cu numele lor original (numele fișierului = numele personajului, ex. <b>Ariana.vrm</b>). Pagina <b>avatar.html</b> le încarcă singură. Maxim 95 MB pe fișier.</p>
+  <form id="vf">
+    <label>Fișiere .vrm (poți alege mai multe)<input type="file" id="vFile" multiple accept=".vrm,.glb"></label>
+    <label><input type="checkbox" id="vDef" checked style="width:auto"> Intră în sală la prima vizită (maxim 5 personaje; celelalte apar „absente” în listă)</label>
+    <button class="pri" type="submit">Încarcă personajele</button>
+    <div class="st" id="vSt"></div><div class="err" id="vErr"></div>
+  </form>
+  <div id="vList" class="m"></div>
+</section>
+<section>
   <h2 style="margin-top:0">3. Ce e pe site</h2>
   <p class="m">Editezi nume și descrieri, schimbi ordinea sau ștergi.</p>
   <div id="list"></div>
@@ -186,7 +197,7 @@ $("go").onclick=function(){
     if(r.permissions&&r.permissions.push===false)throw new Error("Token-ul nu are voie să scrie în depozit (Contents: Read and write).");
     return loadCatalog()}).then(function(){
     try{if($("rem").checked){localStorage.setItem("ul_tok",S.token);localStorage.setItem("ul_repo",S.repo)}else localStorage.removeItem("ul_tok")}catch(e){}
-    $("stLogin").textContent="Conectat la "+S.repo+" ("+S.cat.items.length+" elemente în catalog).";$("app").classList.remove("hide");render();fillVol();updateList().catch(function(){});
+    $("stLogin").textContent="Conectat la "+S.repo+" ("+S.cat.items.length+" elemente în catalog).";$("app").classList.remove("hide");render();fillVol();updateList().catch(function(){});vmInit();
   }).catch(function(e){$("stLogin").textContent="Nu a mers: "+errtxt(e)}).then(function(){$("go").disabled=false});
 };
 
@@ -278,6 +289,54 @@ $("lf").onsubmit=function(e){
   st.textContent="Se salvează…";
   var vol=$("lVol").value,lt=$("lTitle").value.trim();
   mutate(function(c){if(vol){var k=c.items.find(function(z){return z.id===vol});if(k){k.link=u;k.linkTitle=lt;return}}c.items.push({id:"l"+Date.now().toString(36),kind:kind,cat:cat,title:lt,desc:$("lDesc").value.trim(),url:u,ord:base+10,ts:Date.now()})},"Link: "+lt).then(function(){st.textContent="Adăugat.";$("lf").reset();render()}).catch(function(x){st.textContent="Eroare: "+errtxt(x)});
+};
+
+/* ---- Personaje 3D (.vrm) -> models/ + models/models.json ---- */
+var VM={sha:null,man:{models:[]}};
+function vmLoad(){
+  return gh("/repos/"+S.repo+"/contents/models/models.json?ref="+encodeURIComponent(S.branch)).then(function(r){VM.sha=r.sha;try{VM.man=JSON.parse(unb64utf8(r.content))}catch(e){VM.man={models:[]}}if(!VM.man.models)VM.man.models=[]},function(e){if(e.status===404){VM.sha=null;VM.man={models:[]};return}throw e});
+}
+function vmSave(){
+  var body={message:"Actualizat models.json",content:b64utf8(JSON.stringify(VM.man,null,1)),branch:S.branch};if(VM.sha)body.sha=VM.sha;
+  return gh("/repos/"+S.repo+"/contents/models/models.json",{method:"PUT",body:body}).then(function(r){VM.sha=r.content.sha});
+}
+function vmPut(f){
+  var path="models/"+f.name;
+  return gh("/repos/"+S.repo+"/contents/"+enc(path)+"?ref="+encodeURIComponent(S.branch)).then(function(r){return r.sha},function(e){if(e.status===404)return null;throw e}).then(function(sha){
+    return fileB64(f).then(function(b){var body={message:"Încărcat: "+f.name,content:b,branch:S.branch};if(sha)body.sha=sha;return gh("/repos/"+S.repo+"/contents/"+enc(path),{method:"PUT",body:body})})});
+}
+function vmRender(){
+  var box=$("vList");box.textContent="";var L=VM.man.models;
+  if(!L.length){box.textContent="Niciun personaj 3D încărcat încă.";return}
+  var t=el("div","","Personaje 3D pe site ("+L.length+"):");t.style.margin="8px 0 4px";box.appendChild(t);
+  L.forEach(function(m){
+    var r=el("div","");r.style.cssText="display:flex;gap:8px;align-items:center;padding:3px 0;flex-wrap:wrap";
+    r.appendChild(el("b","",m.file.replace(/\.(vrm|glb)$/i,"")));
+    var d=el("label","","");d.style.cssText="display:flex;gap:4px;align-items:center;margin:0";var c=document.createElement("input");c.type="checkbox";c.style.width="auto";c.checked=m.default!==false;
+    c.onchange=function(){if(c.checked)delete m.default;else m.default=false;vmSave().then(vmRender).catch(function(e){$("vErr").textContent="Eroare: "+e.message})};
+    d.appendChild(c);d.appendChild(document.createTextNode("la prima vizită"));r.appendChild(d);
+    var x=el("button","","Șterge");x.type="button";x.onclick=function(){if(!confirm("Ștergi "+m.file+" de pe site?"))return;
+      delFile("models/"+m.file).catch(function(e){if(e.status!==404)throw e}).then(function(){VM.man.models=VM.man.models.filter(function(z){return z!==m});return vmSave()}).then(vmRender).catch(function(e){$("vErr").textContent="Eroare: "+e.message})};
+    r.appendChild(x);box.appendChild(r)});
+}
+function vmInit(){vmLoad().then(vmRender).catch(function(e){$("vList").textContent="Nu pot citi lista de personaje 3D: "+e.message})}
+$("vf").onsubmit=function(e){
+  e.preventDefault();$("vErr").textContent="";var files=[].slice.call($("vFile").files).filter(function(f){return /\.(vrm|glb)$/i.test(f.name)});
+  if(!files.length){$("vErr").textContent="Alege cel puțin un fișier .vrm";return}
+  var def=$("vDef").checked,i=0,ok=0,fails=[];
+  function next(){
+    if(i>=files.length){
+      if(!ok){$("vSt").textContent="";$("vErr").textContent=fails.join(" · ");return}
+      return vmLoad().then(function(){
+        files.forEach(function(f){if(fails.some(function(x){return x.indexOf(f.name)===0}))return;var m=VM.man.models.find(function(z){return z.file===f.name});if(!m){m={file:f.name};VM.man.models.push(m)}if(def)delete m.default;else m.default=false});
+        return vmSave()}).then(function(){$("vSt").textContent="Gata: "+ok+" fișier(e) urcate. Apar pe site în cam un minut.";$("vErr").textContent=fails.join(" · ");$("vFile").value="";vmRender()}).catch(function(e){$("vErr").textContent="Fișierele sunt urcate, dar lista nu s-a salvat: "+e.message});
+    }
+    var f=files[i++];
+    if(f.size>95*1048576){fails.push(f.name+" — peste 95 MB");return next()}
+    $("vSt").textContent="Se încarcă "+f.name+" ("+i+"/"+files.length+")…";
+    return vmPut(f).then(function(){ok++}).catch(function(e){fails.push(f.name+" — "+e.message)}).then(next);
+  }
+  next();
 };
 })();
 </script>
