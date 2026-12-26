@@ -2849,10 +2849,10 @@ const IMPL2={
  write_letter:{part:"recuzită simplificată",pre:ARM,run:act("write_letter",16,"relaxed","Scriu o scrisoare.")},
  hold_read_book:{part:"recuzită simplificată",pre:ARM,run:act("hold_read_book",20,"relaxed","Citesc o carte.")},
  flip_pages:{part:"recuzită simplificată",pre:ARM,run:act("flip_pages",16,"relaxed","Răsfoiesc cartea.")},
- play_piano:{part:"recuzită simplificată, fără sunet de pian",pre:ARM,run:act("play_piano",20,"happy","Cânt la pian.")},
- play_violin:{part:"recuzită simplificată, fără sunet de vioară",pre:ARM,run:act("play_violin",20,"relaxed","Cânt la vioară.")},
- play_flute:{part:"recuzită simplificată, fără sunet de flaut",pre:ARM,run:act("play_flute",20,"relaxed","Cânt la flaut.")},
- play_oud:{part:"recuzită simplificată, fără sunet de oud",pre:ARM,run:act("play_oud",20,"happy","Cânt la oud.")},
+ play_piano:{part:"recuzită simplificată",pre:ARM,run:()=>{instSound("play_piano");return act("play_piano",20,"happy","Cânt la pian.")()}},
+ play_violin:{part:"recuzită simplificată",pre:ARM,run:()=>{instSound("play_violin");return act("play_violin",20,"relaxed","Cânt la vioară.")()}},
+ play_flute:{part:"recuzită simplificată",pre:ARM,run:()=>{instSound("play_flute");return act("play_flute",20,"relaxed","Cânt la flaut.")()}},
+ play_oud:{part:"recuzită simplificată",pre:ARM,run:()=>{instSound("play_oud");return act("play_oud",20,"happy","Cânt la oud.")()}},
  type_desk:{part:"recuzită simplificată",pre:ARM,run:act("type_desk",16,"relaxed","Scriu la birou.")},
  arrange_flowers:{part:"recuzită simplificată",pre:ARM,run:act("arrange_flowers",16,"happy","Aranjez florile.")},
  water_plant:{part:"recuzită simplificată",pre:ARM,run:act("water_plant",12,"happy","Ud planta.")},
@@ -2890,6 +2890,16 @@ const IMPL2={
 };
 Object.assign(IMPL,IMPL2);
 
+/* sunet sintetizat pentru instrumente (melodie proprie, 20 s) */
+function instSound(kind){const W=window;if(W.__instStop)W.__instStop();if(musicOn||vidOn||reading)return;
+  const C=new(W.AudioContext||W.webkitAudioContext)();C.resume().catch(()=>{});
+  const [type,att,dur,oct,vib]={play_piano:["triangle",.01,.9,1,0],play_violin:["sawtooth",.12,.55,1,5.5],play_flute:["sine",.08,.55,2,4.5],play_oud:["sawtooth",.005,.45,.5,0]}[kind];
+  const N=[0,4,7,9,7,4,2,4,7,12,9,7,4,2,0,0],f=C.createBiquadFilter();f.frequency.value=kind==="play_violin"?2200:kind==="play_oud"?1400:5000;f.connect(C.destination);
+  let t=C.currentTime+.1;for(let i=0;i<40;i++){const o=C.createOscillator(),g=C.createGain();o.type=type;o.frequency.value=261.63*oct*Math.pow(2,N[i%16]/12);
+    if(vib){const l=C.createOscillator(),d=C.createGain();l.frequency.value=vib;d.gain.value=o.frequency.value*.008;l.connect(d);d.connect(o.frequency);l.start(t);l.stop(t+dur)}
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(type==="sawtooth"?.09:.18,t+att);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(f);o.start(t);o.stop(t+dur);t+=.5}
+  const stop=()=>{if(W.__instStop!==stop)return;W.__instStop=null;clearTimeout(T);C.close()},T=setTimeout(stop,21000);W.__instStop=stop;
+  $("stop").addEventListener("click",stop,{once:true});player.addEventListener("play",stop,{once:true});vid.addEventListener("play",stop,{once:true})}
 const REG=CMD_DATA.items.map(([id,label,ci,eff])=>{const im=IMPL[id];return{id,label,cat:ci,eff,ok:!!im,part:im&&im.part||"",b:im&&im.b,pre:im&&im.pre,run:im&&im.run,syn:[]}});
 const REGI=Object.fromEntries(REG.map(r=>[r.id,r]));
 // sinonime fără diacritice (în plus față de etichetă)
