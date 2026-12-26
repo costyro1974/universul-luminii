@@ -6093,10 +6093,10 @@ if(!pubOn)return;
 const base=location.pathname.replace(/[^/]*$/,"")+"vrma/";
 async function loadSite(){
   let man;try{const r=await fetch(base+"vrma.json",{cache:"no-cache"});if(!r.ok)return;man=await r.json()}catch(e){return}
-  const L=(man&&man.items)||[];let n=0;
-  for(const o of L){if(VRMA.lib.some(x=>x.id==="site:"+o.file))continue;
-    try{const r=await fetch(base+encodeURI(o.file));if(!r.ok)continue;const buf=await r.arrayBuffer();
-      await vrmaParse({id:"site:"+o.file,name:o.name||o.file.replace(/\.vrma$/i,""),cat:o.cat||"dans",buf,assign:o.assign||[],loop:o.loop!==false,speed:o.speed||1,v2:1});n++}catch(e){console.warn("vrma",o.file,e)}}
+  const L=((man&&man.items)||(man&&man.animatii||[]).map(o=>({id:o.id,file:o.nume+".vrma",name:o.nume,cat:o.categorie,assign:o.repertoriu,loop:o.bucla!==false&&o.bucla!==undefined?o.bucla:false,speed:o.viteza}))).map(o=>({...o,file:o.file||(o.name+".vrma")}));let n=0;const cache={};
+  for(const o of L){const key="site:"+(o.id||o.file);if(VRMA.lib.some(x=>x.id===key))continue;
+    try{if(!cache[o.file]){const r=await fetch(base+encodeURI(o.file));cache[o.file]=r.ok?await r.arrayBuffer():null}const buf=cache[o.file];if(!buf)continue;
+      await vrmaParse({id:key,name:o.name||o.file.replace(/\.vrma$/i,""),cat:o.cat||"dans",buf,assign:o.assign||[],loop:o.loop!==false,speed:o.speed||1,v2:1});n++}catch(e){console.warn("vrma",o.file,e)}}
   if(n){try{vrmaUI()}catch(e){}}
 }
 setTimeout(()=>loadSite().catch(e=>console.warn("vrma site",e)),5000);

@@ -368,7 +368,7 @@ $("af").onsubmit=function(e){
     $("aSt").textContent="Se încarcă "+x.f.name+" ("+i+"/"+q.length+")…";
     return vaPut(x.path,x.f).then(function(){ok++}).catch(function(er){fails.push(x.f.name+" — "+er.message)}).then(next);
   }
-  if(js){var rd=new FileReader();rd.onload=function(){try{var j=JSON.parse(rd.result);if(!j.items||!j.items.length)throw 0;next()}catch(er){$("aErr").textContent="vrma.json nu pare valid (lipsește lista de animații)."}};rd.readAsText(js)}else next();
+  if(js){var rd=new FileReader();rd.onload=function(){try{var j=JSON.parse(rd.result);if(!((j.items&&j.items.length)||(j.animatii&&j.animatii.length)))throw 0;next()}catch(er){$("aErr").textContent="vrma.json nu pare valid (lipsește lista de animații)."}};rd.readAsText(js)}else next();
 };
 })();
 </script>
