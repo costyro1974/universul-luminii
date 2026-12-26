@@ -5640,15 +5640,25 @@ async function whLoad(){
   if(WH.engine)return WH.engine;if(WH.pipe)return WH.pipe;if(WH.loading)return WH.loading;
   WH.loading=(async()=>{try{
     msg("Whisper: se încarcă motorul… (prima dată descarcă modelul, apoi rămâne în cache)");
-    const T=await import(/* @vite-ignore */WH.lib);
-    if(WH.localOnly){T.env.allowRemoteModels=false;T.env.allowLocalModels=true;T.env.localModelPath="./models/"}
     const dev=(navigator.gpu&&!/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent))?"webgpu":"wasm";
-    WH.pipe=await T.pipeline("automatic-speech-recognition",WH.model,{device:dev,dtype:dev==="webgpu"?undefined:"q8",progress_callback:p=>{if(p&&p.status==="progress"&&p.total)setWhSt("Whisper: descărcare "+Math.round(p.loaded/p.total*100)+"%")}});
+    if(WH.worker){WH.worker.terminate();WH.worker=null}
+    const code=`let P=null;onmessage=async e=>{const m=e.data;try{
+      if(m.type==="load"){const T=await import(m.lib);if(m.local){T.env.allowRemoteModels=false;T.env.allowLocalModels=true;T.env.localModelPath=m.path}
+        P=await T.pipeline("automatic-speech-recognition",m.model,{device:m.dev,dtype:m.dev==="webgpu"?undefined:"q8",progress_callback:p=>{if(p&&p.status==="progress"&&p.total)postMessage({progress:Math.round(p.loaded/p.total*100)})}});postMessage({id:m.id,ok:true})}
+      else{const o=await P(m.pcm,{language:"romanian",task:"transcribe",chunk_length_s:30});postMessage({id:m.id,ok:true,text:(o&&o.text)||""})}
+    }catch(err){postMessage({id:m.id,error:String(err&&err.message||err)})}}`;
+    const url=URL.createObjectURL(new Blob([code],{type:"text/javascript"})),w=new Worker(url,{type:"module"}),wait=new Map();let n=0;WH.worker=w;
+    w.onmessage=e=>{const m=e.data;if(m.progress!=null){setWhSt("Whisper: descărcare "+m.progress+"%");return}const q=wait.get(m.id);if(!q)return;wait.delete(m.id);m.error?q.rej(new Error(m.error)):q.res(m)};
+    w.onerror=e=>{wait.forEach(q=>q.rej(new Error(e.message||"Whisper s-a oprit")));wait.clear();WH.pipe=null};
+    const call=(msgx,ms)=>new Promise((res,rej)=>{const id=++n,t=setTimeout(()=>{wait.delete(id);w.terminate();WH.pipe=null;rej(new Error("a durat prea mult, încearcă din nou"))},ms);
+      wait.set(id,{res:v=>{clearTimeout(t);res(v)},rej:x=>{clearTimeout(t);rej(x)}});w.postMessage({...msgx,id})});
+    await call({type:"load",lib:WH.lib,model:WH.model,dev,local:WH.localOnly,path:new URL("models/",location.href).href},600000);
+    WH.pipe=async pcm=>({text:(await call({type:"run",pcm},90000)).text});
     setWhSt("Whisper pregătit ("+WH.model.split("/")[1]+", "+dev+")");return WH.pipe}
   catch(e){WH.pipe=null;setWhSt("Whisper indisponibil: "+(e&&e.message||e).toString().slice(0,120)+" — microfonul clasic rămâne activ.");throw e}
   finally{WH.loading=null}})();return WH.loading}
 const setWhSt=t=>{const e=$("whst");if(e)e.textContent=t;try{msg(t)}catch(_){}};
-async function whTranscribe(f32){const P=await whLoad();if(WH.engine)return WH.engine(f32);const o=await P(f32,{language:"romanian",task:"transcribe",chunk_length_s:30});return(o&&o.text||"").trim()}
+async function whTranscribe(f32){const P=await whLoad();if(WH.engine)return WH.engine(f32);const o=await P(f32);return(o&&o.text||"").trim()}
 function whResample(buf,sr){if(sr===16e3)return buf;const r=sr/16e3,n=Math.floor(buf.length/r),o=new Float32Array(n);for(let i=0;i<n;i++){let a=Math.floor(i*r),b=Math.min(buf.length,Math.floor((i+1)*r)),s=0;for(let k=a;k<b;k++)s+=buf[k];o[i]=s/Math.max(1,b-a)}return o}
 /* înregistrare cu detectare simplă a vorbirii (energie), oprire la pauză */
 function whRecord(opt){opt=opt||{};return new Promise(async(res,rej)=>{
