@@ -62,7 +62,7 @@ body.ingame #game{display:flex}body.ingame #panel,body.ingame #chat{display:none
 <label><input type="checkbox" id="dance" checked> Dansează pe melodie</label>
 <label>Stil dans <select id="dstyle"><option value="elegant">Elegant</option><option value="persan">Persan / oriental</option><option value="disco">Disco</option><option value="pop">Pop</option><option value="sport">Sport / fitness</option><option value="waltz">Vals</option><option value="tango">Tango</option><option value="funny">Dans comic</option><option value="salsa">Salsa</option><option value="hiphop">Hip-hop</option><option value="balet">Balet</option><option value="swing">Swing</option><option value="kpop">K-pop</option><option value="flamenco">Flamenco</option><option value="hora">Horă românească</option><option value="surpriza" selected>Surpriză (alternează)</option></select></label>
 <label><input type="checkbox" id="faceme"> În timpul dansului stai cu fața spre mine</label>
-<div class="row"><button id="twirlb">🌀 Piruetă</button><button id="dtest">🎧 Test dans</button><button id="dstop">⏹ Oprește dansul</button><button id="neutral">🧍 Poziție neutră</button></div><label><input type="checkbox" id="feetdbg"> 🦶 Detectează tălpile (în aer sau alunecare laterală)</label><label><input type="checkbox" id="handdbg"> ✋ Detectează mișcări nefirești ale mâinilor</label>
+<div class="row"><button id="twirlb">🌀 Piruetă</button><button id="dtest">🎧 Test dans</button><button id="dstop">⏹ Oprește dansul</button><button id="neutral">🧍 Poziție neutră</button></div>
 <label>Balans șolduri stânga–dreapta <input type="range" id="sway2" min="0" max="1.5" step=".05" value="1"></label>
 <label>Intensitate dans <input type="range" id="dgain" min="0" max="2" step=".05" value="1"></label>
 <p class="hint" id="dinfo">Dansul merge pe modele VRM. Ritmul e detectat automat din melodie.</p>
@@ -6499,86 +6499,6 @@ renderChips=function(){const b=$("slotbar");b.innerHTML="";
 setInterval(()=>{const g=sig();if(g!==last){last=g;try{renderChips()}catch(e){}}},1200);
 renderChips();
 })();
-/* ===== DETECTOR: ambele tălpi în aer, cu jurnal .txt ===== */
-(()=>{const KEY="av3d:feetlog",next={};let LOG=[],file=null,busy=false,dirty=false;
-try{LOG=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){}
-const text=()=>"Jurnal dans\r\n"+LOG.join("\r\n")+"\r\n";
-const save=async()=>{try{localStorage.setItem(KEY,JSON.stringify(LOG))}catch(e){}
-  if(!file)return;if(busy){dirty=true;return}busy=true;
-  try{do{dirty=false;const w=await file.createWritable();await w.write(text());await w.close()}while(dirty)}
-  catch(e){file=null;msg("Nu mai pot scrie în fișier. Folosește butonul de descărcare.")}busy=false};
-const box=$("feetdbg");if(!box)return;
-const row=document.createElement("div");row.className="row";
-row.innerHTML='<button type="button" id="feetdl">⬇ Descarcă jurnalul .txt</button><button type="button" id="feetclr">🗑 Golește jurnalul</button>';
-box.parentNode.after(row);
-$("feetdl").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text()],{type:"text/plain;charset=utf-8"}));a.download="jurnal_dans.txt";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
-$("feetclr").onclick=()=>{LOG=[];save();msg("Jurnal golit.")};
-const hbox=$("handdbg");[box,hbox].forEach(c=>c.addEventListener("change",async()=>{if(!c.checked||file||!window.showSaveFilePicker)return;
-  try{file=await window.showSaveFilePicker({suggestedName:"jurnal_dans.txt",types:[{description:"Text",accept:{"text/plain":[".txt"]}}]});save()}catch(e){msg("Fără fișier ales: poți descărca jurnalul cu butonul.")}}));
-/* mâini: prin cap / trup, cot sau încheietură forțate, smucituri */
-const prev={},hnext={},sty={};let lastF=0,frameMs=0;
-/* urmărește schimbarea stilului și a animației preînregistrate */
-const context=(s,now)=>withSlot(s,()=>{const nm=styleName(D.phase+(S.phOff||0)),clip=!!(S.vrma&&S.vrma.on);
-  let c=sty[s.id];if(!c)c=sty[s.id]={nm,clip,from:"",tn:-1e9,tc:-1e9};
-  if(c.nm!==nm){c.from=c.nm;c.nm=nm;c.tn=now}
-  if(c.clip!==clip){c.clip=clip;c.tc=now}
-  const ago=t=>t<0?"-":((now-t)/1000).toFixed(1)+" s";
-  return " | stil schimbat acum: "+ago(c.tn)+(c.from?" (din "+c.from+")":"")+" | animație: "+(clip?"da":"nu")+", comutată acum: "+ago(c.tc)+" | cadru "+Math.round(frameMs)+" ms"});
-const segD=(p,a,b)=>{const ab=b.clone().sub(a),t=Math.max(0,Math.min(1,p.clone().sub(a).dot(ab)/(ab.lengthSq()||1)));return p.distanceTo(a.clone().addScaledVector(ab,t))};
-const hands=(s,now)=>withSlot(s,()=>{const B=S.B||{};if(!S.head||!S.armL||!S.armR||!B.leftHand||!B.rightHand||!B.leftLowerArm||!B.rightLowerArm)return null;
-  const w=o=>o.getWorldPosition(new THREE.Vector3()),k=S.root.scale.y||1;
-  const head=w(S.head);head.y+=.07*k;const hips=B.hips?w(B.hips):null,neck=S.neck?w(S.neck):null,out=[];
-  const P=prev[s.id]||(prev[s.id]={});
-  for(const [nm,key,U,Lw,H] of [["stânga","L",S.armL,B.leftLowerArm,B.leftHand],["dreapta","R",S.armR,B.rightLowerArm,B.rightHand]]){
-    const sh=w(U),el=w(Lw),h=w(H),tip=h.clone().addScaledVector(h.clone().sub(el).normalize(),.08*k),mid=el.clone().lerp(h,.5),pr=[];
-    if([mid,h,tip].some(q=>q.distanceTo(head)<.11*k))pr.push("prin cap");
-    if(hips&&neck&&[h,tip].some(q=>segD(q,hips,neck)<.07*k))pr.push("prin trup");
-    const bend=el.clone().sub(sh).angleTo(h.clone().sub(el));if(bend>2.5)pr.push("cot îndoit "+Math.round(bend*57.3)+"°");
-    const base=S.base[H.uuid];if(base){const wr=base.angleTo(H.quaternion);if(wr>1)pr.push("încheietură răsucită "+Math.round(wr*57.3)+"°")}
-    const loc=S.root.worldToLocal(h.clone()),o=P[key];
-    if(o&&now-o.t<100&&!S.wk&&TW.t>=TW.dur){const sp=loc.distanceTo(o.p)*k/Math.max(.008,(now-o.t)/1000);if(sp>10)pr.push("smucitură "+sp.toFixed(1)+" m/s")}
-    P[key]={p:loc,t:now};
-    if(pr.length)out.push("mâna "+nm+": "+pr.join(", ")+" (braț ridicat "+Math.round(Math.asin(Math.max(-1,Math.min(1,el.clone().sub(sh).normalize().y)))*57.3)+"°)")}
-  if(!out.length)return null;
-  const g=[];if(HOLDP.name&&HOLDP.t<HOLDP.dur)g.push(HOLDP.name);if(G.name&&G.t<(G.dur||0))g.push(G.name);
-  const dancing=!D.stopped&&D.k>.15;
-  return s.cfg.name+" | "+(dancing?"dans: "+styleName(D.phase+(S.phOff||0))+" (ales: "+$("dstyle").value+")":"fără dans")+" | gest: "+(g.join(", ")||"niciunul")+" | "+out.join("; ")});
-/* tălpi care alunecă lateral în timp ce ating solul */
-const grip={},snext={};
-const slide=(s,now)=>withSlot(s,()=>{const B=S.B||{},G0=grip[s.id]||(grip[s.id]={});
-  if(!B.leftFoot||!B.rightFoot||S.footRest==null||A.sit>.1||S.wk||TW.t<TW.dur||(S.jmp&&S.jmp.air)){delete G0.L;delete G0.R;return null}
-  const floor=S.root.position.y+S.footRest,out=[];
-  for(const [k,nm,foot] of [["L","stângă",B.leftFoot],["R","dreaptă",B.rightFoot]]){
-    const p=foot.getWorldPosition(new THREE.Vector3());
-    if(p.y-floor>.02){delete G0[k];continue}
-    const a=G0[k];
-    if(!a||now-a.last>200){G0[k]={x:p.x,t:now,last:now,root:S.root.position.x,done:false};continue}
-    a.last=now;const d=p.x-a.x;
-    if(!a.done&&Math.abs(d)>.06){a.done=true;out.push("talpa "+nm+" alunecă lateral "+Math.round(Math.abs(d)*100)+" cm în "+((now-a.t)/1000).toFixed(1)+" s (corpul mutat "+Math.round(Math.abs(S.root.position.x-a.root)*100)+" cm)")}
-    if(now-a.t>1000)G0[k]={x:p.x,t:now,last:now,root:S.root.position.x,done:false}}
-  if(!out.length)return null;
-  return s.cfg.name+" | stil: "+styleName(D.phase+(S.phOff||0))+" | "+out.join("; ")+(MALEP(s.cfg.persona)?" | băiat (poate fi pasul lateral intenționat)":"")});
-const tick=now=>{requestAnimationFrame(tick);
-  frameMs=lastF?now-lastF:0;lastF=now;const ctx={};
-  if(box.checked||hbox.checked)for(const s of SLOTS){if(!s.away&&slotRoot(s))ctx[s.id]=context(s,now)}
-  if(hbox.checked)for(const s of SLOTS){if(s.away||!slotRoot(s))continue;
-    const t=hands(s,now);if(t&&now>=(hnext[s.id]||0)){hnext[s.id]=now+1500;LOG.push(new Date().toLocaleTimeString("ro-RO")+" | ✋ "+t+(ctx[s.id]||""));if(LOG.length>500)LOG.shift();save();msg("✋ "+t)}}
-  if(!box.checked)return;
-  for(const s of SLOTS){if(s.away||!slotRoot(s))continue;const t=slide(s,now);
-    if(t&&now>=(snext[s.id]||0)){snext[s.id]=now+1500;LOG.push(new Date().toLocaleTimeString("ro-RO")+" | ↔ "+t+(ctx[s.id]||""));if(LOG.length>500)LOG.shift();save();msg("↔ "+t)}}
-  for(const s of SLOTS){if(s.away||!slotRoot(s)||now<(next[s.id]||0))continue;
-    const txt=withSlot(s,()=>{const B=S.B||{};if(!B.leftFoot||!B.rightFoot||S.footRest==null||A.sit>.1)return null;
-      const v=new THREE.Vector3(),floor=S.root.position.y+S.footRest;
-      const l=B.leftFoot.getWorldPosition(v).y-floor,r=B.rightFoot.getWorldPosition(v).y-floor;
-      if(Math.min(l,r)<.03)return null;
-      const P=S.sp||SP,n=x=>(x||0).toFixed(2),mv=[];
-      if(S.jmp&&S.jmp.air)mv.push("săritură");if(S.wk)mv.push("mers");if(TW.t<TW.dur)mv.push("piruetă");
-      if(HOLDP.name&&HOLDP.t<HOLDP.dur)mv.push("gest: "+HOLDP.name);if(G.name&&G.t<(G.dur||0))mv.push("gest: "+G.name);
-      return s.cfg.name+" | ales: "+$("dstyle").value+" | stil: "+styleName(D.phase+(S.phOff||0))+" | talpa stângă "+Math.round(l*100)+" cm, dreapta "+Math.round(r*100)+" cm | mișcări: "+(mv.join(", ")||"doar dans")+" | pas "+n(P.step)+", genunchi "+n(P.knee)+", șold "+n(P.hip)+", săritură "+n(P.jmp)});
-    if(txt){next[s.id]=now+1500;LOG.push(new Date().toLocaleTimeString("ro-RO")+" | "+txt+(ctx[s.id]||""));if(LOG.length>500)LOG.shift();save();msg("🦶 "+txt)}}};
-requestAnimationFrame(tick);
-})();
-
 /* ===== MOD PUBLIC (PC) — activ cu ?public=1 sau pe *.github.io; ?public=0 îl oprește ===== */
 (()=>{
 const q=location.search,MOB=/[?&]m=1/.test(q),PUB=MOB||/[?&]public=1/.test(q)||(/github\.io$/.test(location.hostname)&&!/[?&]public=0/.test(q));
@@ -7389,5 +7309,25 @@ addEventListener("load",()=>{
     if(typeof U[id]==="boolean")c.checked=U[id];else c.value=U[id];
     c.dispatchEvent(new Event("input",{bubbles:true}));c.dispatchEvent(new Event("change",{bubbles:true}))}},3000);
 });
+</script>
+<script>
+/* ===== VOCE: deblocare dacă browserul rămâne pe pauză sau cu coada blocată + test ===== */
+(()=>{const ss=window.speechSynthesis;if(!ss)return;
+const _sp=ss.speak.bind(ss);let stuck=0;
+const userPaused=()=>{const a=document.getElementById("gpause"),b=document.getElementById("pdfpause");return !!((a&&a.textContent.includes("▶"))||(b&&b.textContent.includes("▶")))};
+ss.speak=u=>{if(ss.paused&&!userPaused())ss.resume();_sp(u)};
+setInterval(()=>{if(userPaused())return;if(ss.paused)ss.resume();
+  if(ss.pending&&!ss.speaking){if(++stuck>=4){ss.cancel();stuck=0}}else stuck=0},1000);
+const c=document.getElementById("ivoice");if(!c)return;
+const d=document.createElement("div");d.innerHTML='<button type="button" id="vdiag">🔊 Verifică vocea</button><div id="vdiagres" class="hint"></div>';
+c.closest("label").after(d);
+document.getElementById("vdiag").onclick=()=>{const out=document.getElementById("vdiagres"),vs=ss.getVoices();
+  const info="Voci: "+vs.length+", în română: "+vs.filter(v=>/^ro/i.test(v.lang)).length+". ";
+  ss.cancel();ss.resume();const u=new SpeechSynthesisUtterance("Bună! Mă auzi?");u.lang="ro-RO";let began=false;
+  u.onstart=()=>{began=true;out.textContent=info+"Vocea a pornit. Dacă nu auzi, verifică volumul și ieșirea audio."};
+  u.onerror=e=>{began=true;out.textContent=info+"Eroare: "+e.error};
+  out.textContent=info+"Se încearcă…";ss.speak(u);
+  setTimeout(()=>{if(!began)out.textContent=info+"Vocea nu pornește. Închide complet browserul și redeschide-l."},4000)};
+})();
 </script>
 </body></html>
