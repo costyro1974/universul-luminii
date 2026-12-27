@@ -7390,4 +7390,24 @@ addEventListener("load",()=>{
     c.dispatchEvent(new Event("input",{bubbles:true}));c.dispatchEvent(new Event("change",{bubbles:true}))}},3000);
 });
 </script>
+<script>
+/* ===== VOCE: deblocare dacă browserul rămâne pe pauză sau cu coada blocată + test ===== */
+(()=>{const ss=window.speechSynthesis;if(!ss)return;
+const _sp=ss.speak.bind(ss);let stuck=0;
+const userPaused=()=>{const a=document.getElementById("gpause"),b=document.getElementById("pdfpause");return !!((a&&a.textContent.includes("▶"))||(b&&b.textContent.includes("▶")))};
+ss.speak=u=>{if(ss.paused&&!userPaused())ss.resume();_sp(u)};
+setInterval(()=>{if(userPaused())return;if(ss.paused)ss.resume();
+  if(ss.pending&&!ss.speaking){if(++stuck>=4){ss.cancel();stuck=0}}else stuck=0},1000);
+const c=document.getElementById("ivoice");if(!c)return;
+const d=document.createElement("div");d.innerHTML='<button type="button" id="vdiag">🔊 Verifică vocea</button><div id="vdiagres" class="hint"></div>';
+c.closest("label").after(d);
+document.getElementById("vdiag").onclick=()=>{const out=document.getElementById("vdiagres"),vs=ss.getVoices();
+  const info="Voci: "+vs.length+", în română: "+vs.filter(v=>/^ro/i.test(v.lang)).length+". ";
+  ss.cancel();ss.resume();const u=new SpeechSynthesisUtterance("Bună! Mă auzi?");u.lang="ro-RO";let began=false;
+  u.onstart=()=>{began=true;out.textContent=info+"Vocea a pornit. Dacă nu auzi, verifică volumul și ieșirea audio."};
+  u.onerror=e=>{began=true;out.textContent=info+"Eroare: "+e.error};
+  out.textContent=info+"Se încearcă…";ss.speak(u);
+  setTimeout(()=>{if(!began)out.textContent=info+"Vocea nu pornește. Închide complet browserul și redeschide-l."},4000)};
+})();
+</script>
 </body></html>
